@@ -30,6 +30,10 @@ p{max-width:60ch}
 #menu{position:absolute;right:10px;top:10px;width:46px;height:46px;min-height:0;padding:11px;border-radius:16px;z-index:3;--e:4px}
 #menu svg{display:block;width:100%;stroke:var(--noc);stroke-width:3;stroke-linecap:round}
 #prehlad{position:absolute;right:12px;bottom:56px;min-height:44px;font-size:17px;padding:9px 16px 7px;border-radius:16px;z-index:1;--e:4px}
+#spat{position:absolute;left:10px;top:70px;min-height:44px;font-size:17px;padding:8px 15px 6px 10px;border-radius:16px;z-index:2;--e:4px}
+#spat,.vrat{display:flex;align-items:center;justify-content:center;gap:7px}
+#spat svg,.vrat svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-top:-3px}
+.koniec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}.koniec .vrat{min-height:66px;--e:0px}
 #prehlad[aria-pressed=true]{background:var(--slnko);--s:var(--slnko2);color:#4a2f00}
 /* čas ako kruh na okraji panela */
 #hodiny{position:absolute;left:50%;top:-72px;translate:-50% 0;width:112px;height:112px;border-radius:50%;z-index:1;pointer-events:none;display:grid;place-items:center;background:conic-gradient(var(--slnko) calc(var(--p,1)*360deg),#ffffff80 0);box-shadow:0 8px 20px #0b2a5a77}

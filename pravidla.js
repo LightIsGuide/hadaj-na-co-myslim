@@ -91,8 +91,25 @@ function finale(s,ok){
   const a=p.p;p.p=Math.max(0,a-PAD);
   s.ev=[{i:p.i,a,b:p.p,c:p.p,k:"pad"}];s.ok=null;s.ph="res";s.typ="fin";
 }
-// dev = zariadenie, z ktorého akcia prišla; host = hlavný telefón smie všetko
+/* Krok späť: pred každým dôležitým ťuknutím sa odloží celý stav hry. */
+const VRATNE=["tema","slovo","ano","nikto","dalej","fin","du","dustop","duwin","skip"],KROKOV=12,ZVYSOK=15000;
+function odloz(s){const{hi,seq,uw,un,hn,...v}=s;return JSON.stringify({...v,tm:s.tm&&{...s.tm,left:zostava(s)}})}
+function zapis(s,o,t,d){s.hn=(s.hn||0)+1;s.hi=[...(s.hi||[]),{o,t,d,n:s.hn}].slice(-KROKOV)}
+function spat(s,x,dev,host){
+  const h=s.hi?.at(-1);if(!h||h.n!==x.k||!host&&h.d!==dev)return false;
+  const{hi,seq,uw,hn}=s,un=(s.un||0)+1;for(const k in s)delete s[k];
+  Object.assign(s,JSON.parse(h.o),{seq,uw,hn,un,hi:hi.slice(0,-1)});
+  if(s.tm){s.tm.at=Date.now();if(s.tm.left<ZVYSOK)s.tm.left=Math.min(ZVYSOK,s.tm.max)}   // nech je čas opraviť voľbu
+  return true;
+}
 function akcia(s,x,dev,host){
+  if(x.t==="spat")return spat(s,x,dev,host);
+  const o=VRATNE.includes(x.t)?odloz(s):"",ok=vykonaj(s,x,dev,host);
+  if(ok){if(o)zapis(s,o,x.t,dev);else if(["join","leave","start","znova"].includes(x.t))s.hi=[]}
+  return ok;
+}
+// dev = zariadenie, z ktorého akcia prišla; host = hlavný telefón smie všetko
+function vykonaj(s,x,dev,host){
   const p=hrac(s,x.p),smie=i=>host||hrac(s,i)?.d===dev,hra=s.ph!=="lobby"&&s.ph!=="win";
   switch(x.t){
   case"join":{
@@ -139,11 +156,11 @@ function akcia(s,x,dev,host){
 }
 function tik(s){                           // vráti true, ak práve vypršal čas
   if(!s.tm||!s.tm.run&&s.tm.left>0||s.bz||zostava(s)>0)return false;
-  s.tm=null;
+  const o=["had","fin","du"].includes(s.ph)?odloz(s):"";s.tm=null;if(o)zapis(s,o,"cas","");
   if(s.ph==="had"){s.ok=null;s.ev=[];s.ph="res"} else if(s.ph==="fin")finale(s,0); else if(s.ph==="du")s.ph="du1"; else return false;
   return true;
 }
-const von=s=>{const{ut,uw,seq,q,...v}=s;return{...v,tm:s.tm&&{left:zostava(s),run:s.tm.run,max:s.tm.max}}};
+const von=s=>{const{ut,uw,seq,q,hi,hn,...v}=s,h=hi?.at(-1);return{...v,sp:h?{n:h.n,d:h.d}:null,tm:s.tm&&{left:zostava(s),run:s.tm.run,max:s.tm.max}}};
 return{nova,akcia,tik,von,zostava,hrac,CAS,KROK,PAD};
 })(typeof TEMY!=="undefined"?TEMY:require("./slova.js"));
 if (typeof module!=="undefined") module.exports=Hra;
