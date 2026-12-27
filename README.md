@@ -1,0 +1,9 @@
+# Hádaj, na čo myslím
+
+Slovenská spoločenská hra pre rodinu a priateľov. Hrá sa v prehliadači na jednom alebo viacerých telefónoch.
+
+- `slova.js`: témy a slová
+- `pravidla.js`: pravidlá hry
+- `siet.js`: prepojenie telefónov (PeerJS) a QR kód
+- `kresby.js`: mapa a panáčikovia
+- `app.js`, `styl.css`: obrazovky a vzhľad
