@@ -5,5 +5,6 @@ Slovenská spoločenská hra pre rodinu a priateľov. Hrá sa v prehliadači na 
 - `slova.js`: témy a slová
 - `pravidla.js`: pravidlá hry
 - `siet.js`: prepojenie telefónov (PeerJS) a QR kód
-- `kresby.js`: mapa a panáčikovia
+- `mapa3d.js`: 3D mapa, panáčikovia a kamera (three.js 0.160.0 v `three.min.js`, licencia MIT)
+- `kresby.js`: ikony a kreslená mapa pre zariadenia bez 3D
 - `app.js`, `styl.css`: obrazovky a vzhľad

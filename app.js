@@ -74,39 +74,56 @@ async function pripoj(k){
 function domov(){siet?.koniec();siet=null;g=s=null;rola="";kod="";ekran="domov";qrSvg="";okno.hidden=true;fronta=[];ziv.clear();mapaKluc="";kresli()}
 
 /* ---------- mapa ---------- */
-let mapaKluc="",body=[];const ziv=new Map();
+let mapaKluc="",body=[],prehlad=false;const ziv=new Map();
+const M3=Mapa3D&&Mapa3D.start($("#mapa3d"),{pole:k=>{const d=POLE[k];if(d)hlas(`${d[0]}. ${d[1]}`)},celok:b=>nastavPrehlad(b)})?Mapa3D:null;
+if(M3){$("#mapa3d").hidden=false;$("#mapa").remove()}
+const UKAZKA=(()=>{const m=Array(21).fill("");Object.assign(m,{2:"x2",4:"shield",7:"duel",9:"back",12:"fwd",14:"half",17:"again"});return m})();
+function nastavPrehlad(b){prehlad=b;const t=$("#prehlad");t.setAttribute("aria-pressed",b);t.textContent=b?"Späť k panáčikovi":"Celá mapa";M3?.prehlad(b)}
 function mapa(){
-  const len=s?.len||20,m=s?.map||[],k=len+m.join();
-  if(k!==mapaKluc){mapaKluc=k;ziv.clear();const c=cesta(len);body=c.b;const r=len>25?16:19;
-    $("#mapa").innerHTML=scena()+(s?`<path d="${c.d}" fill="none" stroke="#7a4324" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${c.d}" fill="none" stroke="#fff1cf" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`:"")+chalupa+
-    (s?body.map(([x,y],i)=>i?`<g data-pole="${i===len?"fin":m[i]||""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${pole(i===len?"fin":m[i],i,i===len?22:r)}</g>`:"").join(""):`<g transform="translate(152 250)scale(2.500)">${figInner(0)}</g><g transform="translate(40 305)scale(1.900)">${figInner(3)}</g><g transform="translate(278 300)scale(2)">${figInner(4)}</g>`)+`<g id="zet"></g><g id="konf"></g>`}
+  const len=s?.len||20,m=s?.map||UKAZKA,k=len+m.join()+(s?"":"u");
+  if(k!==mapaKluc){mapaKluc=k;ziv.clear();if(prehlad)nastavPrehlad(false);
+    if(M3){M3.svet(len,m);if(!s)M3.zetony([0,3,4].map((c,i)=>({i:"u"+c,c,n:"",p:i})),"")}
+    else kresliSvg(len,m)}
+  if(M3){M3.rezim(!s);$("#prehlad").hidden=!s;M3.oslavuj(s?.ph==="win")}
   if(!s)return;
-  const z=$("#zet"),ids=new Set(s.pl.map(p=>p.i));
-  for(const[i,o]of ziv)if(!ids.has(i)){o.el.remove();ziv.delete(i)}
-  for(const p of s.pl){let o=ziv.get(p.i);
-    if(!o){const el=document.createElementNS("http://www.w3.org/2000/svg","g");el.setAttribute("class","zeton");el.innerHTML=`<g>${figInner(p.c)}</g>`;z.append(el);o={el,p:p.p,c:p.c,ide:0};ziv.set(p.i,o)}}
+  const ids=new Set(s.pl.map(p=>p.i));
+  for(const[i,o]of ziv)if(!ids.has(i)){o.el?.remove();ziv.delete(i)}
+  for(const p of s.pl)if(!ziv.has(p.i)){const o={p:p.p,ide:0};
+    if(!M3){o.el=document.createElementNS("http://www.w3.org/2000/svg","g");o.el.setAttribute("class","zeton");o.el.innerHTML=`<g>${figInner(p.c)}</g>`;$("#zet").append(o.el)}
+    ziv.set(p.i,o)}
   animuj();
 }
+function kresliSvg(len,m){const c=cesta(len);body=c.b;const r=len>25?16:19;
+  $("#mapa").innerHTML=scena()+(s?`<path d="${c.d}" fill="none" stroke="#7a4324" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${c.d}" fill="none" stroke="#fff1cf" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`:"")+chalupa+
+  (s?body.map(([x,y],i)=>i?`<g data-pole="${i===len?"fin":m[i]||""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${pole(i===len?"fin":m[i],i,i===len?22:r)}</g>`:"").join(""):`<g transform="translate(152 250)scale(2.500)">${figInner(0)}</g><g transform="translate(40 305)scale(1.900)">${figInner(3)}</g><g transform="translate(278 300)scale(2)">${figInner(4)}</g>`)+`<g id="zet"></g><g id="konf"></g>`}
+const komu=()=>s.ph==="fin0"||s.ph==="fin"?s.fin.p:s.ph==="win"?s.win:s.ph.startsWith("du")?s.du.a:s.who||"";
 function umiestni(){
-  const skup={};for(const[i,o]of ziv)(skup[o.p]??=[]).push(o);
+  if(M3){M3.zetony(s.pl.map(p=>({i:p.i,c:p.c,n:p.n,p:ziv.get(p.i).p})),s.ph==="lobby"?"":komu());return}
+  const skup={};for(const[,o]of ziv)(skup[o.p]??=[]).push(o);
   const sc=s.len>25?.62:.72;
   for(const k in skup){const a=skup[k],n=a.length,roz=Math.min(15,44/n);a.forEach((o,j)=>{const[x,y]=k==="0"?[96,body[0][1]+4]:body[k];o.el.style.transition=klud||!o.bol?"none":"transform .24s";o.bol=1;o.el.style.transform=`translate(${x+(j-(n-1)/2)*roz-20*sc}px,${y-46*sc+(j%2)*3}px) scale(${sc})`})}
   const na=ziv.get(s.who);if(na)na.el.parentNode.append(na.el);
 }
-let animT=null;
+function karta(k,bl){const d=POLE[k];if(!d||klud)return;const f=d[2]==="#fffdf8"?"#d3204b":d[2];
+  $("#kartaobal").innerHTML=`<div class="karta" style="--k:${f}">${ikona(k)}<b>${d[0]}</b><span>${bl?"Štít pascu zastavil.":d[1]}</span></div>`;const e=$(".karta");e.addEventListener("animationend",()=>e.remove())}
+// Kým panáčikovia kráčajú, spodný panel je malý a mapa veľká.
+let animT=null,chodia=false,poslKolo="";
+const evKluc=()=>s.kolo+"|"+s.ph+s.typ+JSON.stringify(s.ev);
 function animuj(){                          // posúva panáčikov po jednom políčku, v poradí udalostí
   if(animT)return; umiestni();
-  const krok=()=>{animT=null; if(!s)return; let co=null;
-    for(const e of s.ph==="res"||s.ph==="win"?s.ev:[]){const o=ziv.get(e.i);if(!o||o.kolo===s.kolo+s.ph+s.typ+e.k+e.a+e.b)continue;
+  const krok=()=>{animT=null; if(!s)return; let co=null;const zn=evKluc();
+    for(const[j,e]of(s.ph==="res"?s.ev:[]).entries()){const o=ziv.get(e.i);if(!o||o.hotovo===zn+j)continue;
       const ciel=o.stred?e.c:e.b;
       if(o.p!==ciel){co=[o,ciel];break}
-      if(!o.stred&&e.c!==e.b){o.stred=1;animT=setTimeout(krok,klud?0:450);return}
-      o.stred=0;o.kolo=s.kolo+s.ph+s.typ+e.k+e.a+e.b}
+      if(!o.stred){o.stred=1;                // dopad: ukáž kartičku a efekt
+        if(POLE[e.k]){if(M3)M3.udalost(e.i,e.k);karta(e.k,e.bl);(["back","skip","half"].includes(e.k)&&!e.bl?hraj.zle:hraj.dobre)();animT=setTimeout(krok,klud?0:2100);return}}
+      if(o.p!==e.c){co=[o,e.c];break}
+      o.stred=0;o.hotovo=zn+j;animT=setTimeout(krok,klud?0:350);return}
     if(!co)for(const p of s.pl){const o=ziv.get(p.i);if(o&&o.p!==p.p){co=[o,p.p];break}}
-    if(!co)return;
-    const[o,c]=co; if(klud||Math.abs(c-o.p)>12)o.p=c;else o.p+=Math.sign(c-o.p);
-    const v=o.el.firstChild;v.classList.remove("skok");void v.getBoundingClientRect();v.classList.add("skok");hraj.krok();umiestni();animT=setTimeout(krok,klud?0:300)};
-  animT=setTimeout(krok,klud?0:250);
+    if(!co){if(chodia){chodia=false;kresli()}M3?.sleduj(komu());return}
+    const[o,c]=co; if(klud)o.p=c;else o.p+=Math.sign(c-o.p);
+    if(!M3){const v=o.el.firstChild;v.classList.remove("skok");void v.getBoundingClientRect();v.classList.add("skok")}hraj.krok();umiestni();animT=setTimeout(krok,klud?0:Math.abs(c-o.p)>6?170:360)};
+  animT=setTimeout(krok,klud?0:chodia?700:200);
 }
 
 /* ---------- obrazovky ---------- */
@@ -166,11 +183,12 @@ function kolo(){
     if(s.typ==="fin"){t="Finále nevyšlo";p=`Slovo bolo: ${esc(s.w)}`}
     else if(s.typ==="du"){t=s.duw?`Súboj vyhráva ${meno(s.duw)}`:"Súboj bez víťaza";p=`Slovo bolo: ${esc(s.w)}`;if(s.duw&&!s.ev.length)p+=". Miesta sa nemenia."}
     else{t=s.ok?`${meno(s.ok)} má správnu odpoveď!`:"Nikto neuhádol";p=s.w?`Slovo bolo: ${esc(s.w)}`:"";if(!s.ok)p+=(p?". ":"")+"Nikto sa neposúva."}
+    if(chodia)return `<h2>${t}</h2>${p?`<p>${p}</p>`:""}`;
     return `<h2>${t}</h2>${p?`<p>${p}</p>`:""}`+s.ev.map((e,i)=>{const n=e.b-e.a;let x;
       if(e.k==="sw")x="si vymieňa miesto a je na políčku "+e.c;
       else if(e.k==="pad")x="sa vracia o "+kroky(e.a-e.b)+" a skúsi to znova";
       else x=(n?`ide o ${kroky(n)} dopredu`:"zostáva na mieste")+(i===0&&s.dbl?" (dvojité body)":"");
-      const pk=POLE[e.k]; return `<div class="udalost" style="animation-delay:${.25+i*.7}s">${fig(P(e.i).c)}<p><b>${meno(e.i)}</b> ${x}.${pk?` <b>${pk[0]}.</b> ${e.bl?"Štít pascu zastavil.":e.k==="fin"?"Čaká finálové slovo!":e.k==="duel"&&!s.pl.some(o=>o.i!==e.i&&o.p>P(e.i).p)?"Pred tebou nikto nie je, súboj sa nekoná.":pk[1]}`:""}</p></div>`}).join("")+
+      const pk=POLE[e.k]; return `<div class="udalost">${fig(P(e.i).c)}<p><b>${meno(e.i)}</b> ${x}.${pk?` <b>${pk[0]}.</b> ${e.bl?"Štít pascu zastavil.":e.k==="fin"?"Čaká finálové slovo!":e.k==="duel"&&!s.pl.some(o=>o.i!==e.i&&o.p>P(e.i).p)?"Pred tebou nikto nie je, súboj sa nekoná.":pk[1]}`:""}</p></div>`}).join("")+
       (rola==="host"||moji().length?tl("dalej","Ďalej","hl"):"")}
   case"fin0":{const f=s.fin,v=moj(f.by);
     if(v&&odkryte==="fin"+s.kolo)return `<h2 class="velke">${esc(s.w)}</h2><p>Téma: ${esc(TEMY[f.t].n)}. Zapamätaj si slovo. ${meno(f.p)} sa bude pýtať, ty odpovedáš áno alebo nie.</p>${tl("fin","Začať finále","hl")}`;
@@ -183,6 +201,7 @@ function kolo(){
 }
 let bolo="";
 function kresli(){
+  if(s&&s.ph==="res"){if(poslKolo!==evKluc()){poslKolo=evKluc();chodia=s.ev.length>0}}else chodia=false;
   app.className=(ekran==="hra"&&s?"hra":"domov");
   let h;
   if(ekran!=="hra")h=domovHtml();
@@ -244,7 +263,7 @@ document.addEventListener("click",e=>{
     odkry(){odkryte="slovo"+s.kolo;kresli()},odkryfin(){odkryte="fin"+s.kolo;kresli()},
     ano:()=>urob({t:"ano",p:v}),nie:()=>urob({t:"nie"}),nikto:()=>urob({t:"nikto"}),buzz:()=>urob({t:"buzz",p:v}),
     dalej:()=>urob({t:"dalej",k:s.kolo}),fin:()=>urob({t:"fin"}),du:()=>urob({t:"du"}),dustop:()=>urob({t:"dustop"}),duwin:()=>urob({t:"duwin",v}),
-    znova:()=>urob({t:"znova"}),skip(){okno.hidden=true;urob({t:"skip"})},zavri(){okno.hidden=true},
+    znova:()=>urob({t:"znova"}),skip(){okno.hidden=true;urob({t:"skip"})},zavri(){okno.hidden=true},prehlad:()=>nastavPrehlad(!prehlad),
     zvuk(){zvuk=!zvuk;sklad.daj_do("zvuk",zvuk);menu()},
     koniec(){if(potvrd!=="koniec"){potvrd="koniec";const y=okno.scrollTop;menu();okno.scrollTop=y;return}potvrd="";
       if(rola==="hrac")moji().forEach(p=>urob({t:"leave",p:p.i}));setTimeout(domov,rola==="hrac"?400:0)},
@@ -260,6 +279,7 @@ document.addEventListener("keyup",skry);
 document.addEventListener("contextmenu",e=>{if(e.target.closest("button"))e.preventDefault()});
 
 /* ---------- štart ---------- */
+if(M3)document.fonts?.load("800 40px Grandstander").then(()=>{mapaKluc="";mapa()},()=>{});
 const zHash=()=>/^#hra-([a-z]{4})$/i.exec(location.hash)?.[1];
 addEventListener("hashchange",()=>{const k=zHash();if(k&&!rola)pripoj(k)});
 const h=window.claude?.hot; h?.snapshot?.(()=>rola==="host"?{g,kod}:rola==="hrac"?{pr:kod}:{});

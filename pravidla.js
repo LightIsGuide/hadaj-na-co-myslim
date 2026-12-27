@@ -133,7 +133,7 @@ function akcia(s,x,dev,host){
     if(s.duw===a.i&&b.p>a.p){const x0=a.p,y0=b.p;a.p=y0;b.p=x0;s.ev=[{i:a.i,a:x0,b:y0,c:y0,k:"sw"},{i:b.i,a:y0,b:x0,c:x0,k:"sw"}]}
     s.ph="res";break}
   case"skip": if(!host||!hra)return false; s.q=[];dalsi(s);break;
-  case"znova": if(!host)return false; Object.assign(s,{ph:"lobby",map:mapa(s.len),win:null,tm:null,ev:[],q:[]});s.pl.forEach(o=>o.p=0);break;
+  case"znova": if(!host)return false; Object.assign(s,{ph:"lobby",map:mapa(s.len),win:null,tm:null,ev:[],q:[]});s.pl.forEach(o=>Object.assign(o,{p:0,x2:0,sh:0,sk:0,ht:0}));break;
   default:return false}
   return true;
 }

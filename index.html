@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hádaj, na čo myslím</title>
-<meta name="claude:search" content="Slovenská spoločenská hádacia hra pre rodinu a priateľov. Hráč si myslí slovo z témy, ostatní sa pýtajú otázky áno alebo nie a posúvajú panáčikov po mape na vrchol Tatier. Maľovaná horská mapa s bonusmi, pascami a súbojmi, na jednom alebo viacerých telefónoch. Party game, board game, charades, 20 questions.">
+<meta name="claude:search" content="Slovenská spoločenská hádacia hra pre rodinu a priateľov. Hráč si myslí slovo z témy, ostatní sa pýtajú otázky áno alebo nie a posúvajú panáčikov po mape na vrchol Tatier. Animovaná 3D mapa od dediny po Tatry s bonusmi, pascami a súbojmi, na jednom alebo viacerých telefónoch. Party game, board game, charades, 20 questions.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800&display=swap">
 <link rel="stylesheet" href="styl.css">
@@ -12,18 +12,23 @@
 <main id="app">
   <section id="svet" aria-label="Mapa hry">
     <div id="lista"></div>
+    <canvas id="mapa3d" hidden></canvas>
     <svg id="mapa" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Horská mapa s políčkami od chalúpky po vrchol"></svg>
     <div id="titul"><h1>Hádaj, na čo myslím</h1></div>
+    <div id="kartaobal" aria-hidden="true"></div>
+    <button id="prehlad" data-a="prehlad" aria-pressed="false" hidden>Celá mapa</button>
     <button id="menu" data-a="menu" aria-label="Pravidlá a nastavenia"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </section>
   <section id="panel" aria-live="polite"></section>
 </main>
 <div id="okno" hidden></div>
 <div id="hlaska" role="status"></div>
+<script src="three.min.js"></script>
 <script src="slova.js"></script>
 <script src="pravidla.js"></script>
 <script src="siet.js"></script>
 <script src="kresby.js"></script>
+<script src="mapa3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
