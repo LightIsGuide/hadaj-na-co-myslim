@@ -84,7 +84,7 @@ function mapa(){
   if(k!==mapaKluc){mapaKluc=k;ziv.clear();if(prehlad)nastavPrehlad(false);
     if(M3){M3.svet(len,m);if(!s)M3.zetony([0,3,4].map((c,i)=>({i:"u"+c,c,n:"",p:i})),"")}
     else kresliSvg(len,m)}
-  if(M3){M3.rezim(!s);$("#prehlad").hidden=!s;M3.oslavuj(s?.ph==="win")}
+  if(M3){M3.rezim(!s);$("#prehlad").hidden=!s;M3.oslavuj(s?.ph==="win");M3.nalady(nalady())}
   if(!s)return;
   const ids=new Set(s.pl.map(p=>p.i));
   for(const[i,o]of ziv)if(!ids.has(i)){o.el?.remove();ziv.delete(i)}
@@ -96,6 +96,13 @@ function mapa(){
 function kresliSvg(len,m){const c=cesta(len);body=c.b;const r=len>25?16:19;
   $("#mapa").innerHTML=scena()+(s?`<path d="${c.d}" fill="none" stroke="#7a4324" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${c.d}" fill="none" stroke="#fff1cf" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`:"")+chalupa+
   (s?body.map(([x,y],i)=>i?`<g data-pole="${i===len?"fin":m[i]||""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${pole(i===len?"fin":m[i],i,i===len?22:r)}</g>`:"").join(""):`<g transform="translate(152 250)scale(2.500)">${figInner(0)}</g><g transform="translate(40 305)scale(1.900)">${figInner(3)}</g><g transform="translate(278 300)scale(2)">${figInner(4)}</g>`)+`<g id="zet"></g><g id="konf"></g>`}
+// Čo postava práve robí: rozmýšľa, máva, teší sa, spí…
+function nalady(){const n={};if(!s)return n;for(const p of s.pl)if(p.sk)n[p.i]="spi";
+  if(s.ph==="lobby")for(const p of s.pl)n[p.i]="mava";
+  if(s.ph==="had"||s.ph==="slovo")n[s.who]="mysli";if(s.ph==="fin0"||s.ph==="fin"){n[s.fin.p]="mysli"}if(s.bz)n[s.bz]="mava";
+  if(s.ph.startsWith("du")){n[s.du.a]="mava";n[s.du.b]="mava"}
+  if(s.ph==="res"&&!chodia){if(s.typ==="fin")n[s.ev[0].i]="smutok";else if(s.duw)n[s.duw]="radost";else if(s.ok)n[s.ok]="radost";else if(!s.typ)n[s.who]="smutok"}
+  if(s.ph==="win"){for(const p of s.pl)n[p.i]="radost";n[s.win]="tanec"}return n}
 const komu=()=>s.ph==="fin0"||s.ph==="fin"?s.fin.p:s.ph==="win"?s.win:s.ph.startsWith("du")?s.du.a:s.who||"";
 function umiestni(){
   if(M3){M3.zetony(s.pl.map(p=>({i:p.i,c:p.c,n:p.n,p:ziv.get(p.i).p})),s.ph==="lobby"?"":komu());return}
@@ -116,7 +123,7 @@ function animuj(){                          // posúva panáčikov po jednom pol
       const ciel=o.stred?e.c:e.b;
       if(o.p!==ciel){co=[o,ciel];break}
       if(!o.stred){o.stred=1;                // dopad: ukáž kartičku a efekt
-        if(POLE[e.k]){if(M3)M3.udalost(e.i,e.k);karta(e.k,e.bl);(["back","skip","half"].includes(e.k)&&!e.bl?hraj.zle:hraj.dobre)();animT=setTimeout(krok,klud?0:2100);return}}
+        if(POLE[e.k]){if(M3)M3.udalost(e.i,e.k,e.bl);karta(e.k,e.bl);(["back","skip","half"].includes(e.k)&&!e.bl?hraj.zle:hraj.dobre)();animT=setTimeout(krok,klud?0:2100);return}}
       if(o.p!==e.c){co=[o,e.c];break}
       o.stred=0;o.hotovo=zn+j;animT=setTimeout(krok,klud?0:350);return}
     if(!co)for(const p of s.pl){const o=ziv.get(p.i);if(o&&o.p!==p.p){co=[o,p.p];break}}
@@ -133,7 +140,7 @@ const casHtml=()=>`<div class="hlava"><div class="cas" id="cas" role="timer">0:0
 const vyber=(a,z)=>`<div class="vyber">${z.map(p=>`<button data-a="${a}" data-v="${p.i}">${fig(p.c)}<span>${esc(p.n)}</span></button>`).join("")}</div>`;
 const caka=(i,t)=>`<div class="udalost">${fig(P(i).c)}<p>${t}</p></div>`;
 const figury=()=>{const ob=s?s.pl.map(p=>p.c):[];if(ob.includes(cHrac))cHrac=Array.from({length:48},(_,i)=>i).find(i=>!ob.includes(i))??0;
-  return `<div class="figury" id="figury">${Array.from({length:48},(_,i)=>i).filter(i=>!ob.includes(i)).slice(0,24).map(i=>`<button data-a="figura" data-v="${i}" aria-pressed="${i===cHrac}" aria-label="Panáčik ${i+1}">${fig(i)}</button>`).join("")}</div>`};
+  return `<div class="figury" id="figury">${Array.from({length:48},(_,i)=>i).filter(i=>!ob.includes(i)).map(i=>`<button data-a="figura" data-v="${i}" aria-pressed="${i===cHrac}" aria-label="Panáčik ${i+1}">${fig(i)}</button>`).join("")}</div>`};
 const pridaj=t=>`<form id="fpridaj" class="stlpec"><label>${t}<input id="meno" maxlength="14" autocomplete="off" placeholder="Napríklad Babka"></label>${figury()}<button>${rola==="host"?"Pridať hráča":"Vstúpiť do hry"}</button></form>`;
 
 function domovHtml(){

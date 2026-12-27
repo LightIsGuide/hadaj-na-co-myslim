@@ -1,18 +1,9 @@
 // Kresby: panáčikovia, ikony políčok a horská mapa
 const FARBY=["#d3204b","#1f63b5","#ffb300","#2f8f3a","#8a3fa0","#f2701d","#12908f","#e86aa6"];
 const TMA="#35170d";
-function figInner(c){
-  const f=FARBY[c%8],h=(c*5+(c>>3))%6;
-  const hat=[
-    `<path d="M11 13Q20-3 29 13Z" fill="#fffdf8" stroke="${TMA}" stroke-width="2"/><circle cx="20" cy="4" r="3.500" fill="${f}" stroke="${TMA}" stroke-width="1.500"/>`,
-    `<path d="M5 12h30l-6-3-2-6H13l-2 6Z" fill="${TMA}"/><path d="M12 8h16" stroke="#ffcd2e" stroke-width="2"/><path d="M27 6l6-7" stroke="#fffdf8" stroke-width="2.500"/>`,
-    `<path d="M10 12 9 1l6 5 5-7 5 7 6-5-1 11Z" fill="#ffcd2e" stroke="${TMA}" stroke-width="2" stroke-linejoin="round"/>`,
-    `<path d="M9 14Q8 3 20 3t11 11Q20 7 9 14Z" fill="#7a4324" stroke="${TMA}" stroke-width="2"/><circle cx="8" cy="17" r="4" fill="#7a4324"/><circle cx="32" cy="17" r="4" fill="#7a4324"/>`,
-    `<path d="M9 13Q20 2 31 13" fill="none" stroke="#2f8f3a" stroke-width="4"/><g stroke="${TMA}"><circle cx="13" cy="8" r="3.500" fill="#fffdf8"/><circle cx="20" cy="5.500" r="3.500" fill="#d3204b"/><circle cx="27" cy="8" r="3.500" fill="#ffcd2e"/></g>`,
-    `<path d="M10 12Q10 3 20 3t10 9l8 1-1 3H10Z" fill="#1f63b5" stroke="${TMA}" stroke-width="2" stroke-linejoin="round"/>`][h];
-  return `<ellipse cx="20" cy="50" rx="15" ry="3" fill="#0003"/><path d="M6 48Q8 28 20 26q12 2 14 22-14 5-28 0Z" fill="${f}" stroke="${TMA}" stroke-width="2.200"/><path d="M11 41l4.500-4 4.500 4 4.500-4 4.500 4" fill="none" stroke="#fffdf8" stroke-width="2"/><circle cx="20" cy="18" r="11" fill="#ffdcb8" stroke="${TMA}" stroke-width="2.200"/><circle cx="16" cy="18" r="1.700" fill="${TMA}"/><circle cx="24" cy="18" r="1.700" fill="${TMA}"/><path d="M16 22.500q4 3.500 8 0" fill="none" stroke="${TMA}" stroke-width="1.800" stroke-linecap="round"/>${hat}`;
-}
-const fig=c=>`<svg class="fig" viewBox="0 -5 40 59" aria-hidden="true">${figInner(c)}</svg>`;
+// Portréty 12 postáv v 4 farbách sú v jednom obrázku postavy.webp (12 stĺpcov, 4 riadky)
+const figInner=c=>`<svg x="0" y="-5" width="40" height="59" viewBox="${(c%12)*40} ${Math.floor(c/12)%4*50} 40 50"><image href="postavy.webp" width="480" height="200"/></svg>`;
+const fig=c=>`<span class="fig" aria-hidden="true" style="background-position:${(c%12)/11*100}% ${Math.floor(c/12)%4/3*100}%"></span>`;
 
 const POLE={
  fwd:["Skratka","Posuň sa o 2 políčka dopredu.","#ffcd2e"],

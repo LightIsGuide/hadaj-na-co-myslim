@@ -108,7 +108,7 @@ label{display:grid;gap:4px}
 .leg svg{width:46px;height:46px}
 #hlaska{position:fixed;left:50%;top:64px;translate:-50% 0;z-index:10;background:var(--biela);color:var(--tma);border-radius:14px;padding:10px 16px;font-weight:700;width:max-content;max-width:88vw;opacity:0;pointer-events:none;transition:opacity .2s}
 #hlaska.on{opacity:1}
-.fig{display:block}
+.fig{display:block;aspect-ratio:4/5;height:auto!important;background:url(postavy.webp) 0 0/1200% 400% no-repeat}
 .zeton .skok{animation:skok .28s}
 @keyframes skok{50%{transform:translateY(-14px)}}
 @keyframes pop{from{opacity:0;transform:scale(.9)}}

@@ -1,12 +1,12 @@
 // 3D mapa: svet, políčka, panáčikovia a kamera. Bez WebGL ostáva kreslená mapa z kresby.js.
 const Mapa3D=(()=>{
-if(!window.THREE)return null;
+if(!window.THREE||!Ludia)return null;
 const T=THREE,S=2.1,V=1.25,klud=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const SIRKA={15:4,20:6,30:7};
 const C=h=>new T.Color(h);
 let R,scena,kam,svetlo,platno,svet=null,cb={};
 const zet=new Map(),dlazby=[],hyb=[],castice=[];
-let len=0,cesta=[],ciel=new T.Vector3(),stred=new T.Vector3(),vzd=24,vzdC=24,volne=0,celok=false,aktiv="",uvod=true,bezi=false,naposledy=0,yaw=Math.PI/4,yawC=yaw;
+let len=0,cesta=[],ciel=new T.Vector3(),stred=new T.Vector3(),vzd=21,vzdC=21,volne=0,celok=false,aktiv="",uvod=true,bezi=false,naposledy=0,yaw=Math.PI/4,yawC=yaw;
 let sem=7;const rnd=()=>{sem=(sem*16807)%2147483647;return sem/2147483647};
 
 /* ---------- stavebnica: všetko nehybné sa spojí do jedného telesa ---------- */
@@ -172,35 +172,18 @@ function ovca(x,y,z){const g=new T.Group(),b=new T.MeshStandardMaterial({color:"
   g.position.set(x,y,z);g.rotation.y=-rnd()*1.6;svet.add(g);const f=rnd()*9;hyb.push(t=>{g.position.y=y+.04+Math.max(0,Math.sin(t*2.1+f)-.75)*.9})}
 
 /* ---------- panáčikovia ---------- */
-const kovm=(c,r=.42)=>new T.MeshStandardMaterial({color:c,roughness:r});
-const teloG=()=>ulozG("telo",()=>new T.LatheGeometry([[0,0],[.5,0],[.54,.06],[.5,.14],[.46,.2],[.36,.55],[.25,.88],[.2,.98],[0,1.02]].map(a=>new T.Vector2(...a)),24));
-function panacik(c){
-  const g=new T.Group(),f=FARBY[c%8],h=(c*5+(c>>3))%6,p=(geo,m,x,y,z,sx=1,sy=sx,sz=sx,rx=0,rz=0)=>{const o=new T.Mesh(geo,m);o.userData.kes=1;o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,0,rz);o.castShadow=true;g.add(o);return o};
-  const mf=kovm(f,.35),bi=kovm("#fffaf0"),tm=kovm("#2a120a",.3),pl=kovm("#ffd3ab",.55),zl=kovm("#ffc928",.3),hn=kovm("#8a4b2a",.8);
-  p(teloG(),mf,0,0,0);const zz=ulozG("zz",()=>{const b=[];for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,u=i%4<2?i%4/2:2-i%4/2,y=.24+u*.13,r=.475-(y-.2)*.3;b.push(new T.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}return new T.TubeGeometry(new T.CatmullRomCurve3(b,true,"catmullrom",.1),96,.026,5,true)});p(zz,bi,0,0,0);
-  p(gu,mf,-.32,.68,.1,.11,.19,.11,0,-.5);p(gu,mf,.32,.68,.1,.11,.19,.11,0,.5);p(gu,pl,-.4,.52,.14,.09);p(gu,pl,.4,.52,.14,.09);
-  p(gu,pl,0,1.28,0,.37);p(gu,tm,-.13,1.31,.34,.05,.065,.04);p(gu,tm,.13,1.31,.34,.05,.065,.04);p(gu,bi,-.115,1.335,.375,.016);p(gu,bi,.145,1.335,.375,.016);p(gu,kovm("#ff9f86"),0,1.23,.38,.055);p(gu,kovm("#ffab95"),-.23,1.2,.28,.06,.045,.03);p(gu,kovm("#ffab95"),.23,1.2,.28,.06,.045,.03);
-  p(ulozG("usm",()=>new T.TorusGeometry(.1,.018,6,12,Math.PI)),tm,0,1.17,.35,1,1,1,-.15,Math.PI);
-  const cy=(a,b,v)=>ulozG("v"+[a,b,v,20],()=>new T.CylinderGeometry(a,b,v,20)),pol=ulozG("pol",()=>new T.SphereGeometry(1,18,9,0,Math.PI*2,0,Math.PI/2));
-  if(h===0){p(pol,bi,0,1.36,-.02,.39,.4,.39);p(cy(.4,.4,.12),mf,0,1.42,-.02);p(gu,mf,0,1.82,-.02,.11)}
-  if(h===1){p(cy(.58,.58,.05),tm,0,1.5,0);p(cy(.3,.34,.27),tm,0,1.64,0);p(cy(.345,.35,.07),zl,0,1.56,0);p(ulozG("pero",()=>new T.ConeGeometry(.05,.5,6)),bi,.3,1.84,0,1,1,1,0,-.4)}
-  if(h===2){p(cy(.33,.31,.14),zl,0,1.57,0);for(let i=0;i<6;i++){const a=i*Math.PI/3+.52;p(ulozG("zub",()=>new T.ConeGeometry(.1,.24,4)),zl,Math.cos(a)*.27,1.73,Math.sin(a)*.27);p(gu,kovm("#e0203f"),Math.cos(a)*.27,1.87,Math.sin(a)*.27,.045)}}
-  if(h===3){p(pol,hn,0,1.32,-.04,.42,.4,.42);p(gu,hn,-.4,1.22,-.03,.15);p(gu,hn,.4,1.22,-.03,.15);p(gu,kovm("#e0203f"),-.33,1.33,.08,.07);p(gu,kovm("#e0203f"),.33,1.33,.08,.07)}
-  if(h===4){p(pol,kovm("#e2b04a",.8),0,1.31,-.05,.41,.38,.41);for(let i=0;i<9;i++){const a=i/9*Math.PI*2;p(gu,kovm(["#fff","#e0203f","#ff8fb0"][i%3]),Math.sin(a)*.3,1.6,Math.cos(a)*.3-.05,.095)}}
-  if(h===5){const mo=kovm("#2f6fe0");p(pol,mo,0,1.38,-.02,.39,.36,.39);p(cy(.3,.3,.04),mo,0,1.4,.3,1,1,.8);p(gu,bi,0,1.75,-.02,.05)}
-  return g}
 function menovka(t,f){const c=document.createElement("canvas"),x=c.getContext("2d");c.width=360;c.height=80;const pis='800 42px Grandstander,"Trebuchet MS",sans-serif';x.font=pis;const w=Math.min(350,x.measureText(t).width+44);
   x.fillStyle="#fffdf8";x.strokeStyle=f;x.lineWidth=7;x.beginPath();x.roundRect(180-w/2,8,w,62,31);x.fill();x.stroke();x.font=pis;x.fillStyle="#35170d";x.textAlign="center";x.textBaseline="middle";x.fillText(t,180,43,w-24);
   const k=new T.CanvasTexture(c);k.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:k,depthTest:false,transparent:true}));s.scale.set(2.8,.62,1);s.renderOrder=5;return s}
 function zetony(z,na){                                 // z: [{i,c,n,p}]
   aktiv=na;const su=new Set(z.map(a=>a.i));for(const[i,o]of zet)if(!su.has(i)){scena.remove(o.g);zet.delete(i)}
-  const sk={};for(const a of z){let o=zet.get(a.i);if(!o){o={g:new T.Group(),t:panacik(a.c),p:a.p,novy:1};o.m=menovka(a.n,FARBY[a.c%8]);o.m.position.y=2.3;o.g.add(o.t,o.m);scena.add(o.g);zet.set(a.i,o)}(sk[a.p]??=[]).push([o,a])}
+  const sk={};for(const a of z){let o=zet.get(a.i);if(!o){o={g:new T.Group(),t:Ludia.nova(a.c),p:a.p,novy:1,c:a.c};o.t.userData.hore=-.3;o.m=menovka(a.n,Ludia.farba(a.c));o.m.position.y=2.3;o.g.add(o.t,o.m);scena.add(o.g);zet.set(a.i,o)}(sk[a.p]??=[]).push([o,a])}
   for(const k in sk){const q=sk[k],n=q.length,m=cesta[k],r=n===1?0:n<4?.42:.6,vel=n===1?1:n<4?.8:n<9?.6:.46;
     q.forEach(([o,a],j)=>{const u=j/n*Math.PI*2+Math.PI*.75,rr=n>8&&j%2?r*.45:r,c=m.clone().add(new T.Vector3(Math.cos(u)*rr,.05,Math.sin(u)*rr));
       const skok=o.p!==a.p;o.p=a.p;if(o.novy||klud){o.g.position.copy(c);o.novy=0;o.an=null}else if(skok||o.g.position.distanceTo(c)>.05)o.an={od:o.g.position.clone(),do:c,t:0,d:skok?.32:.25,v:skok?1.1:.15,pol:skok?+k:-1};
       o.vel=vel;o.por=n>1?j:0;if(skok){naKoho(a.i);if(!celok){ciel.copy(c);volne=0}}})}
   if(!volne&&!celok)zaostri()}
-let koho="";const naKoho=i=>{koho=i};
+let nal={},koho="";const naKoho=i=>{koho=i};
 function zaostri(){const o=zet.get(koho)||zet.get(aktiv);if(o)ciel.copy(cesta[o.p]||ciel)}
 
 /* ---------- efekty ---------- */
@@ -208,7 +191,7 @@ const kg=new T.PlaneGeometry(.2,.28),pg=new T.SphereGeometry(.12,6,5);
 function vybuch(p,fs,n,sila=1){if(klud)return;for(let i=0;i<n;i++){const m=new T.Mesh(kg,new T.MeshBasicMaterial({color:fs[i%fs.length],side:T.DoubleSide,transparent:true}));m.position.copy(p);const a=Math.random()*6.3,r=(1+Math.random()*2.2)*sila;scena.add(m);castice.push({m,v:new T.Vector3(Math.cos(a)*r,(4+Math.random()*4)*sila,Math.sin(a)*r),r:Math.random()*9,z:1.7})}}
 function prach(p){if(klud)return;for(let i=0;i<7;i++){const m=new T.Mesh(pg,new T.MeshBasicMaterial({color:"#fff6df",transparent:true}));m.position.copy(p);const a=i/7*6.3;scena.add(m);castice.push({m,v:new T.Vector3(Math.cos(a)*1.7,.9,Math.sin(a)*1.7),r:0,z:.45,p:1})}}
 const ZLTE=["#ffc928","#ff5d7d","#43b9ea","#7cc243","#fffdf8"],TMAVE=["#5b3a2a","#8a6a55","#e0304f"];
-function udalost(i,k){const o=zet.get(i);if(!o)return;const p=cesta[o.p].clone();p.y+=.6;const zle=["back","skip","half"].includes(k);vybuch(p,zle?TMAVE:ZLTE,k==="fin"?90:zle?26:46,k==="fin"?1.2:.9);const d=dlazby[o.p];if(d)d.userData.dr=1;if(zle)otras=.4}
+function udalost(i,k,bl){const o=zet.get(i);if(!o)return;const p=cesta[o.p].clone();p.y+=.6;const zle=!bl&&["back","skip","half"].includes(k);vybuch(p,zle?TMAVE:ZLTE,k==="fin"?90:zle?26:46,k==="fin"?1.2:.9);const d=dlazby[o.p];if(d)d.userData.dr=1;if(zle)otras=.4;o.nal=[bl?"radost":{back:"beda",skip:"spi",half:"smutok",duel:"mava",fin:"tanec"}[k]||"radost",naposledy/1000+2.6]}
 let otras=0,oslava=0;
 
 /* ---------- kamera a slučka ---------- */
@@ -217,7 +200,7 @@ function rozmer(){const w=platno.clientWidth,h=platno.clientHeight;if(!w||!h)ret
 function kameruj(dt){
   const uzky=Math.min(1,kam.aspect),W=(SIRKA[len]||6),rad=(cesta.length?trasa(len)[len].r+1:3);
   let c=ciel,v0;if(celok){c=new T.Vector3((W-1)/2*S-.8,rad*V/2,-(rad*3-2)/2*S-.6);v0=(W+rad*2.2)*S*1.62/Math.max(.75,Math.min(1.25,kam.aspect))}
-  else if(uvod){c=new T.Vector3(cesta[1].x,1.3,cesta[1].z);v0=16/Math.max(.72,uzky)}
+  else if(uvod){c=new T.Vector3(cesta[1].x,1.3,cesta[1].z);v0=12.5/Math.max(.72,uzky)}
   else v0=(vzdC)/Math.max(.72,Math.pow(uzky,.8));
   const k=1-Math.exp(-dt*(uvod?9:3.6));stred.lerp(c,k);vzd+=(v0-vzd)*k;yaw+=(yawC-yaw)*k;
   const s=vzd,h=Math.sin(SKLON)*s,r=Math.cos(SKLON)*s,ot=otras>0?Math.sin(otras*70)*otras*.35:0;
@@ -231,9 +214,13 @@ function krok(ms){
   const dt=Math.min(.05,(ms-naposledy)/1000);naposledy=ms;const t=ms/1000;
   if(zive&&(pomaly=pomaly*.96+dt*.04)>.032&&fps%60===0&&R.getPixelRatio()>1){R.setPixelRatio(Math.max(1,R.getPixelRatio()-.35));rozmer()} // slabší telefón: menej bodov, plynulejší pohyb
   if(volne>0){volne-=dt;if(volne<=0){volne=0;if(!celok)zaostri()}}otras=Math.max(0,otras-dt);
-  for(const[i,o]of zet){const a=o.an;let sy=1;if(a){a.t=Math.min(1,a.t+dt/a.d);const u=a.t,e=u*u*(3-2*u);o.g.position.lerpVectors(a.od,a.do,e);o.g.position.y+=Math.sin(u*Math.PI)*a.v;sy=1+Math.sin(u*Math.PI)*.16;if(u>=1){o.an=null;o.dop=.22;if(a.pol>=0){prach(a.do);const d=dlazby[a.pol];if(d)d.userData.dr=Math.max(d.userData.dr,.5)}}}
-    if(o.dop>0){o.dop-=dt;sy=1-Math.max(0,o.dop)*1.4}const akt=i===aktiv;if(!a&&akt&&!klud)sy*=1+Math.sin(t*4)*.03;
-    const q=o.vel*(akt?1.12:1);o.t.scale.x+=(q*(2-sy)-o.t.scale.x)*Math.min(1,dt*14);o.t.scale.z=o.t.scale.x;o.t.scale.y+=(q*sy-o.t.scale.y)*Math.min(1,dt*20);o.t.rotation.y=yaw;o.m.visible=!uvod&&(akt||i===koho||zet.size<6&&!celok);o.m.position.y=1.95*q+.5+(o.por||0)*.62+(akt?Math.sin(t*4)*.06:0);const mk=celok?1.5:1;o.m.scale.set(2.8*mk,.62*mk,1)}
+  for(const[i,o]of zet){const a=o.an;let sy=1;if(a){a.t=Math.min(1,a.t+dt/a.d);const u=a.t,e=u*u*(3-2*u);o.g.position.lerpVectors(a.od,a.do,e);o.g.position.y+=Math.sin(u*Math.PI)*a.v;sy=1+Math.sin(u*Math.PI)*.06;if(u>=1){o.an=null;o.dop=.22;if(a.pol>=0){prach(a.do);const d=dlazby[a.pol];if(d)d.userData.dr=Math.max(d.userData.dr,.5)}}}
+    if(o.dop>0){o.dop-=dt;sy=1-Math.max(0,o.dop)*.7}const akt=i===aktiv;
+    const q=o.vel*(akt?1.12:1);o.t.scale.x+=(q*(2-sy)-o.t.scale.x)*Math.min(1,dt*14);o.t.scale.z=o.t.scale.x;o.t.scale.y+=(q*sy-o.t.scale.y)*Math.min(1,dt*20);
+    let sm=yaw;if(a&&a.v>.5){const x=a.do.x-a.od.x,z=a.do.z-a.od.z;if(Math.hypot(x,z)>.2)sm=Math.atan2(x,z);o.t.userData.let=a.t;o.ide=.18}else if(o.ide>0){o.ide-=dt;sm=o.t.rotation.y}
+    let ro=sm-o.t.rotation.y;ro=Math.atan2(Math.sin(ro),Math.cos(ro));o.t.rotation.y+=ro*Math.min(1,dt*(a?16:7));
+    if(!klud||!o.stoji){o.stoji=1;Ludia.hyb(o.t,a&&a.v>.5?"skok":o.nal&&o.nal[1]>t?o.nal[0]:uvod?["mava","mysli","radost"][o.p%3]:nal[i]||"stoj",t,klud?9:dt,a?18:9)}
+    o.m.visible=!uvod&&(akt||i===koho||zet.size<6&&!celok);o.m.position.y=2.6*q+.5+(o.por||0)*.62+(akt?Math.sin(t*4)*.06:0);const mk=celok?1.5:1;o.m.scale.set(2.8*mk,.62*mk,1)}
   for(const d of dlazby){const u=d.userData;if(u.dr>0){u.dr=Math.max(0,u.dr-dt*2.4);d.position.y=u.y-Math.sin(u.dr*Math.PI)*.16*(u.dr>.5?1:1)}}
   for(let i=castice.length;i--;){const c=castice[i];c.z-=dt;c.v.y-=(c.p?2:9)*dt;c.m.position.addScaledVector(c.v,dt);if(!c.p)c.m.rotation.set(c.r+t*7,c.r*2+t*5,t*3);c.m.material.opacity=Math.min(1,c.z*2.5);if(c.z<=0){scena.remove(c.m);c.m.material.dispose();castice.splice(i,1)}}
   if(oslava&&!klud&&t-t0>.55){t0=t;const p=cesta[len].clone();p.x+=(Math.random()-.5)*7;p.z+=(Math.random()-.5)*7;p.y+=1.5;vybuch(p,ZLTE,26,.9)}
@@ -256,12 +243,13 @@ function start(el,spat){
   cb=spat;platno=el;try{R=new T.WebGLRenderer({canvas:el,antialias:true,powerPreference:"high-performance"})}catch{return false}
   R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.98;
   scena=new T.Scene();scena.background=C("#9bdcf5");scena.fog=new T.Fog("#b5e6f7",44,105);kam=new T.PerspectiveCamera(30,1,1,220);
-  scena.add(new T.HemisphereLight("#e6f6ff","#b99a62",1.45));svetlo=new T.DirectionalLight("#ffe9c2",3.3);svetlo.castShadow=true;svetlo.shadow.mapSize.set(2048,2048);Object.assign(svetlo.shadow.camera,{near:1,far:60});svetlo.shadow.bias=-.0006;svetlo.shadow.normalBias=.035;svetlo.shadow.radius=3;scena.add(svetlo,svetlo.target);
+  scena.add(new T.HemisphereLight("#eaf7ff","#d9bd8a",1.7));svetlo=new T.DirectionalLight("#ffe9c2",3.3);svetlo.castShadow=true;svetlo.shadow.mapSize.set(2048,2048);Object.assign(svetlo.shadow.camera,{near:1,far:60});svetlo.shadow.bias=-.0006;svetlo.shadow.normalBias=.035;svetlo.shadow.radius=3;scena.add(svetlo,svetlo.target);
   new ResizeObserver(rozmer).observe(el);rozmer();ovladanie();bezi=true;requestAnimationFrame(krok);return true}
 return{start,zetony,udalost,cesta:()=>cesta,
   svet(n,m){postav(n,m);for(const o of zet.values())scena.remove(o.g);zet.clear();koho="";volne=0;zaostri();if(!uvod)stred.copy(cesta[0])},
   rezim(u){if(uvod!==u){uvod=u;if(!u){ciel.copy(cesta[0])}}},
   sleduj(i){koho=i;if(!celok&&!volne)zaostri()},
+  nalady(n){nal=n;for(const o of zet.values())o.stoji=0},
   prehlad(b){celok=b;volne=0;if(!b)zaostri()},
   oslavuj(b){oslava=b;yawC=Math.PI/4},
   info:()=>({volania:R.info.render.calls,troj:R.info.render.triangles,fps})};
