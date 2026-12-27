@@ -102,7 +102,7 @@ function lice(k,n,pas){
   if(k&&k!=="fin"&&k!=="start"){x.strokeStyle="#ffffffaa";x.lineWidth=9;x.strokeRect(20,20,216,216)}
   else{x.fillStyle=pas;x.fillRect(0,196,256,60);x.fillStyle=tm;x.fillRect(0,192,256,5);x.strokeStyle="#fffdf8";x.lineWidth=5;x.beginPath();for(let i=0;i<=8;i++)x.lineTo(i*32,i%2?212:240);x.stroke()}
   x.translate(k&&k!=="fin"&&k!=="start"?128:122,k&&k!=="fin"&&k!=="start"?128:102);x.rotate(-Math.PI/4);x.lineCap=x.lineJoin="round";x.textAlign="center";x.textBaseline="middle";
-  const text=(t,v,b)=>{x.font=`800 ${v}px Grandstander,"Trebuchet MS",sans-serif`;x.fillStyle=b;x.fillText(t,0,v*.08)};
+  const text=(t,v,b)=>{x.font=`800 ${v}px "Baloo 2","Trebuchet MS",sans-serif`;x.fillStyle=b;x.fillText(t,0,v*.08)};
   if(k==="x2")text("×2",118,tm);else if(k==="duel")text("VS",112,"#fffdf8");else if(k==="start")text("Štart",70,tm);else if(k==="fin")text("Cieľ",72,"#d3204b");
   else if(k){const d=/d="([^"]+)"/.exec(IKONA[k])[1],p=new Path2D(d);x.scale(7.6,7.6);x.strokeStyle=f==="#ffc928"?tm:"#fffdf8";x.lineWidth=3;x.stroke(p)}
   else text(n,112,tm);
@@ -172,8 +172,8 @@ function ovca(x,y,z){const g=new T.Group(),b=new T.MeshStandardMaterial({color:"
   g.position.set(x,y,z);g.rotation.y=-rnd()*1.6;svet.add(g);const f=rnd()*9;hyb.push(t=>{g.position.y=y+.04+Math.max(0,Math.sin(t*2.1+f)-.75)*.9})}
 
 /* ---------- panáčikovia ---------- */
-function menovka(t,f){const c=document.createElement("canvas"),x=c.getContext("2d");c.width=360;c.height=80;const pis='800 42px Grandstander,"Trebuchet MS",sans-serif';x.font=pis;const w=Math.min(350,x.measureText(t).width+44);
-  x.fillStyle="#fffdf8";x.strokeStyle=f;x.lineWidth=7;x.beginPath();x.roundRect(180-w/2,8,w,62,31);x.fill();x.stroke();x.font=pis;x.fillStyle="#35170d";x.textAlign="center";x.textBaseline="middle";x.fillText(t,180,43,w-24);
+function menovka(t,f){const c=document.createElement("canvas"),x=c.getContext("2d");c.width=360;c.height=80;const pis='800 42px "Baloo 2","Trebuchet MS",sans-serif';x.font=pis;const w=Math.min(350,x.measureText(t).width+44);
+  x.fillStyle="#ffffff";x.strokeStyle=f;x.lineWidth=7;x.beginPath();x.roundRect(180-w/2,8,w,62,31);x.fill();x.stroke();x.font=pis;x.fillStyle="#12325e";x.textAlign="center";x.textBaseline="middle";x.fillText(t,180,43,w-24);
   const k=new T.CanvasTexture(c);k.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:k,depthTest:false,transparent:true}));s.scale.set(2.8,.62,1);s.renderOrder=5;return s}
 function zetony(z,na){                                 // z: [{i,c,n,p}]
   aktiv=na;const su=new Set(z.map(a=>a.i));for(const[i,o]of zet)if(!su.has(i)){scena.remove(o.g);zet.delete(i)}

@@ -1,23 +1,23 @@
 // Kresby: panáčikovia, ikony políčok a horská mapa
 const FARBY=["#d3204b","#1f63b5","#ffb300","#2f8f3a","#8a3fa0","#f2701d","#12908f","#e86aa6"];
-const TMA="#35170d";
+const TMA="#12325e";
 // Portréty 12 postáv v 4 farbách sú v jednom obrázku postavy.webp (12 stĺpcov, 4 riadky)
 const figInner=c=>`<svg x="0" y="-5" width="40" height="59" viewBox="${(c%12)*40} ${Math.floor(c/12)%4*50} 40 50"><image href="postavy.webp" width="480" height="200"/></svg>`;
 const fig=c=>`<span class="fig" aria-hidden="true" style="background-position:${(c%12)/11*100}% ${Math.floor(c/12)%4/3*100}%"></span>`;
 
 const POLE={
- fwd:["Skratka","Posuň sa o 2 políčka dopredu.","#ffcd2e"],
- x2:["Dvojité body","Keď najbližšie uhádneš, ideš o dvojnásobok.","#ffcd2e"],
- shield:["Štít","Ochráni ťa pred najbližšou pascou.","#ffcd2e"],
- again:["Ťah navyše","V ďalšom kole si tému vyberáš ty.","#ffcd2e"],
+ fwd:["Skratka","Posuň sa o 2 políčka dopredu.","#ffc61a"],
+ x2:["Dvojité body","Keď najbližšie uhádneš, ideš o dvojnásobok.","#ffc61a"],
+ shield:["Štít","Ochráni ťa pred najbližšou pascou.","#ffc61a"],
+ again:["Ťah navyše","V ďalšom kole si tému vyberáš ty.","#ffc61a"],
  back:["Zosuv","Vráť sa o 2 políčka.","#d3204b"],
  skip:["Zaspal si","Vynecháš svoj najbližší ťah pri výbere témy.","#d3204b"],
  half:["Rozbité hodinky","Pri tvojom najbližšom slove majú ostatní len polovicu času.","#d3204b"],
- duel:["Súboj","Kto skôr poskladá prehádzané slovo? Ak vyhráš, vymeníš si miesto s hráčom pred tebou.","#1f63b5"],
- fin:["Vrchol","Uhádni finálové slovo a vyhráš.","#fffdf8"]};
+ duel:["Súboj","Kto skôr poskladá prehádzané slovo? Ak vyhráš, vymeníš si miesto s hráčom pred tebou.","#1272dd"],
+ fin:["Vrchol","Uhádni finálové slovo a vyhráš.","#ffffff"]};
 const IKONA={
  fwd:`<path d="M-7 1 0-6l7 7M-7 8l7-7 7 7"/>`,
- x2:`<text y="6" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="17" stroke="none" fill="${TMA}">×2</text>`,
+ x2:`<text y="6" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="17" stroke="none" fill="${TMA}">×2</text>`,
  shield:`<path d="M0-9 8-6V1Q7 7 0 10-7 7-8 1v-7Z"/>`,
  again:`<path d="M7-3A8 8 0 1 0 8 3M8-9v6H2"/>`,
  back:`<path d="M-7-8 0-1l7-7M-7-1 0 6l7-7"/>`,
@@ -26,10 +26,10 @@ const IKONA={
  duel:`<path d="M-8-8 6 6M8-8-6 6M3 8l5-5M-3 8l-5-5"/>`,
  fin:`<path d="M-4 9V-9L8-5-4 0"/>`};
 function pole(k,n,r=18){
-  const f=k?POLE[k][2]:"#fffdf8",s=k&&f!=="#ffcd2e"&&k!=="fin"?"#fffdf8":TMA;
+  const f=k?POLE[k][2]:"#fffdf8",s=k&&f!=="#ffc61a"&&k!=="fin"?"#fffdf8":TMA;
   return `<ellipse cy="4" rx="${r}" ry="${r*.92}" fill="${TMA}" opacity=".45"/><circle r="${r}" fill="${f}" stroke="${TMA}" stroke-width="2.500"/>`+
    (k?`<g fill="none" stroke="${s}" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" transform="scale(${r/18})">${IKONA[k]}</g>`
-     :`<text y="6" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="${r*.95}" fill="${TMA}">${n}</text>`);
+     :`<text y="6" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="${r*.95}" fill="${TMA}">${n}</text>`);
 }
 const ikona=k=>`<svg viewBox="-23 -23 46 48" aria-hidden="true">${pole(k,1,20)}</svg>`;
 

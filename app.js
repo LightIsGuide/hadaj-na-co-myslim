@@ -88,7 +88,7 @@ function mapa(){
   if(!s)return;
   const ids=new Set(s.pl.map(p=>p.i));
   for(const[i,o]of ziv)if(!ids.has(i)){o.el?.remove();ziv.delete(i)}
-  for(const p of s.pl)if(!ziv.has(p.i)){const o={p:p.p,ide:0};
+  for(const p of s.pl)if(!ziv.has(p.i)){const o={p:p.p};
     if(!M3){o.el=document.createElementNS("http://www.w3.org/2000/svg","g");o.el.setAttribute("class","zeton");o.el.innerHTML=`<g>${figInner(p.c)}</g>`;$("#zet").append(o.el)}
     ziv.set(p.i,o)}
   animuj();
@@ -108,7 +108,7 @@ function umiestni(){
   if(M3){M3.zetony(s.pl.map(p=>({i:p.i,c:p.c,n:p.n,p:ziv.get(p.i).p})),s.ph==="lobby"?"":komu());return}
   const skup={};for(const[,o]of ziv)(skup[o.p]??=[]).push(o);
   const sc=s.len>25?.62:.72;
-  for(const k in skup){const a=skup[k],n=a.length,roz=Math.min(15,44/n);a.forEach((o,j)=>{const[x,y]=k==="0"?[96,body[0][1]+4]:body[k];o.el.style.transition=klud||!o.bol?"none":"transform .24s";o.bol=1;o.el.style.transform=`translate(${x+(j-(n-1)/2)*roz-20*sc}px,${y-46*sc+(j%2)*3}px) scale(${sc})`})}
+  for(const k in skup){const a=skup[k],n=a.length,roz=Math.min(15,44/n);a.forEach((o,j)=>{const[x,y]=k==="0"?[96,body[0][1]+4]:body[k];o.el.setAttribute("transform",`translate(${x+(j-(n-1)/2)*roz-20*sc} ${y-46*sc+(j%2)*3})scale(${sc})`)})}
   const na=ziv.get(s.who);if(na)na.el.parentNode.append(na.el);
 }
 function karta(k,bl){const d=POLE[k];if(!d||klud)return;const f=d[2]==="#fffdf8"?"#d3204b":d[2];
@@ -136,8 +136,7 @@ function animuj(){                          // posúva panáčikov po jednom pol
 /* ---------- obrazovky ---------- */
 const tl=(a,t,k="",v="")=>`<button class="${k}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
 const kroky=n=>n===1?"1 políčko":n<5?n+" políčka":n+" políčok";
-const casHtml=()=>`<div class="hlava"><div class="cas" id="cas" role="timer">0:00</div>`;
-const vyber=(a,z)=>`<div class="vyber">${z.map(p=>`<button data-a="${a}" data-v="${p.i}">${fig(p.c)}<span>${esc(p.n)}</span></button>`).join("")}</div>`;
+const vyber=(a,z)=>`<div class="vyber${z.length>8?" vela":""}">${z.map(p=>`<button data-a="${a}" data-v="${p.i}">${fig(p.c)}<span>${esc(p.n)}</span></button>`).join("")}</div>`;
 const caka=(i,t)=>`<div class="udalost">${fig(P(i).c)}<p>${t}</p></div>`;
 const figury=()=>{const ob=s?s.pl.map(p=>p.c):[];if(ob.includes(cHrac))cHrac=Array.from({length:48},(_,i)=>i).find(i=>!ob.includes(i))??0;
   return `<div class="figury" id="figury">${Array.from({length:48},(_,i)=>i).filter(i=>!ob.includes(i)).map(i=>`<button data-a="figura" data-v="${i}" aria-pressed="${i===cHrac}" aria-label="Panáčik ${i+1}">${fig(i)}</button>`).join("")}</div>`};
@@ -146,7 +145,7 @@ const pridaj=t=>`<form id="fpridaj" class="stlpec"><label>${t}<input id="meno" m
 function domovHtml(){
   if(ekran==="kod")return `<h2>Pripojiť sa k hre</h2><form id="fkod" class="stlpec"><label>Štyri písmená z hlavného telefónu<input id="kod" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD"></label><button class="hl">Pripojiť sa</button></form>${tl("domov","Späť","tich")}`;
   const u=sklad.daj("hra"),ide=u?.g?.pl?.length&&u.g.ph!=="win"&&Date.now()-u.cas<864e5;
-  return (ide?tl("pokracuj","Pokračovať v hre","hl"):"")+tl("jeden","Hrať na jednom telefóne",ide?"":"hl")+tl("viac","Každý na svojom telefóne")+`<div class="rad">${tl("kod","Mám kód","tich")}${tl("menu","Pravidlá","tich")}</div>`;
+  return (ide?tl("pokracuj","Pokračovať v hre","hl"):"")+tl("jeden","Hrať na jednom telefóne",ide?"":"hl")+tl("viac","Každý na svojom telefóne",ide?"":"zlte")+`<div class="rad">${tl("kod","Mám kód","tich")}${tl("menu","Pravidlá","tich")}</div>`;
 }
 function siethtml(){
   if(!kod)return"";
@@ -158,8 +157,9 @@ function lobby(){
   const h=rola==="host",ja=moji();
   if(!h&&!ja.length)return `<h2>Hra ${esc(kod)}</h2>${pridaj("Tvoje meno")}`;
   return `<h2>${h?(kod?"Pozvi hráčov":"Kto hrá?"):"Si v hre"}</h2>${h?siethtml():`<p>Počkaj, kým hru spustí hlavný telefón.</p>`}
+  ${h?pridaj(kod?"Pridaj seba alebo hráča bez telefónu":"Meno hráča alebo tímu"):""}
   ${s.pl.length?`<ul class="hraci">${s.pl.map(p=>`<li>${fig(p.c)}<span>${esc(p.n)}${kod?`<small>${p.d===dev?"na tomto telefóne":h?(pripojeni.includes(p.d)?"pripojený telefón":"telefón je odpojený"):""}</small>`:""}</span>${h||p.d===dev?`<button data-a="von" data-v="${p.i}" aria-label="Odobrať: ${esc(p.n)}">×</button>`:""}</li>`).join("")}</ul>`:""}
-  ${h?`${pridaj(kod?"Pridaj seba alebo hráča bez telefónu":"Meno hráča alebo tímu")}
+  ${h?`
   <div class="stlpec"><p>Dĺžka cesty</p><div class="dlzka">${[[15,"krátka"],[20,"stredná"],[30,"dlhá"]].map(([n,t])=>`<button data-a="len" data-v="${n}" aria-pressed="${s.len===n}">${n} políčok<small>${t}</small></button>`).join("")}</div></div>
   <button class="hl start" data-a="start" ${s.pl.length<2?"disabled":""}>${s.pl.length<2?"Pridaj aspoň 2 hráčov":"Začať hru"}</button>`:""}`;
 }
@@ -171,7 +171,7 @@ function kolo(){
   const w=s.who,ja=moj(w);
   switch(s.ph){
   case"tema": return (s.vyn?.length?`<p class="mal">Ťah vynecháva ${s.vyn.map(meno).join(", ")}.</p>`:"")+(ja?`<h2>${meno(w)}, vyber si tému</h2>`:`<h2>Tému vyberá ${meno(w)}</h2>`)+
-    s.th.map((t,i)=>`<button class="tema l${i+1}" data-a="tema" data-v="${i+1}" ${ja?"":"disabled style=opacity:1"}><span>${esc(TEMY[t].n)}<small>${["ľahká","stredná","ťažká"][i]}</small></span><b>${kroky(i+1)}</b></button>`).join("");
+    s.th.map((t,i)=>`<button class="tema l${i+1}" data-a="tema" data-v="${i+1}" ${ja?"":"disabled style=opacity:1"}><span>${esc(TEMY[t].n)}<small>${["ľahká","stredná","ťažká"][i]}</small></span><b>+${i+1}<small>${kroky(i+1).slice(2)}</small></b></button>`).join("");
   case"slovo":{
     if(!ja)return `<h2>${esc(TEMY[s.tid].n)}</h2>${caka(w,`${meno(w)} si práve vyberá slovo. Pripravte si otázky.`)}`;
     if(spolocny(w)&&odkryte!=="slovo"+s.kolo)return podaj(w,"Ostatní sa teraz nepozerajú na obrazovku.");
@@ -179,10 +179,10 @@ function kolo(){
     return `<h2>Na čo budeš myslieť?</h2><p>Téma: ${esc(TEMY[s.tid].n)}. Po výbere sa spustí čas.</p>${s.ws.map(x=>tl("slovo",esc(x),"",x)).join("")}${tl("vlastne","Vymyslím si vlastné slovo","tich","1")}`}
   case"had":case"fin":{
     const f=s.ph==="fin",m=f?s.fin.by:w,vid=moj(m),kto=f?[P(s.fin.p)]:s.pl.filter(p=>p.i!==w);
-    const hl=casHtml()+`<p style="text-align:right">${f?`Finále: ${esc(TEMY[s.fin.t].n)}`:`${esc(TEMY[s.tid].n)}<br>za ${kroky(s.lv)}`}</p></div><div class="pas"><i id="pas"></i></div>`;
+    const hl=`<p class="stred">${f?`Finále: ${esc(TEMY[s.fin.t].n)}`:`${esc(TEMY[s.tid].n)}, za ${kroky(s.lv)}`}</p>`;
     if(s.bz){const b=esc(P(s.bz).n);return hl+(vid?`<h2>${b} to vraj vie!</h2><p>${b} povie slovo nahlas. Je to správne?</p><div class="rad">${tl("ano","Správne","dobre",s.bz)}${tl("nie","Nesprávne","zle")}</div>`:`<h2>${b} to vraj vie!</h2><p>Čas stojí. ${b} povie slovo nahlas a ${meno(m)} rozhodne.</p>`)}
     if(vid)return hl+(s.w?`<button class="taj" data-drz="${esc(s.w)}">Podrž a uvidíš slovo</button>`:"")+
-      `<p>${f?`${meno(s.fin.p)} sa pýta, ${meno(m)} odpovedá áno alebo nie.`:"Odpovedaj len áno alebo nie. Kto uhádol?"}</p>`+(f?tl("ano",`${meno(s.fin.p)} to má!`,"dobre",s.fin.p):vyber("ano",kto))+tl("nikto",f?"Vzdať finále":"Nikto to neuhádne","tich");
+      `<h2 class="stred">${f?`Uhádne to ${meno(s.fin.p)}?`:"Kto uhádol?"}</h2><p class="stred">${f?`${meno(s.fin.p)} sa pýta, ${meno(m)} odpovedá len áno alebo nie.`:`${meno(w)} odpovedá len áno alebo nie.`}</p>`+(f?tl("ano",`${meno(s.fin.p)} to má!`,"dobre",s.fin.p):vyber("ano",kto))+tl("nikto",f?"Vzdať finále":"Nikto to neuhádne","tich");
     const k=kto.filter(p=>p.d===dev);
     return hl+`<p>${f?`${meno(m)} pozná finálové slovo.`:`${meno(w)} si myslí slovo.`} ${k.length?"Pýtaj sa otázky, na ktoré sa odpovedá áno alebo nie.":f?`Háda ${meno(s.fin.p)}, ostatní držia palce.`:""}</p>`+k.map(p=>tl("buzz",k.length>1?`${esc(p.n)}: Viem to!`:"Viem to!","viem",p.i)).join("")}
   case"res":{
@@ -201,7 +201,7 @@ function kolo(){
     if(v&&odkryte==="fin"+s.kolo)return `<h2 class="velke">${esc(s.w)}</h2><p>Téma: ${esc(TEMY[f.t].n)}. Zapamätaj si slovo. ${meno(f.p)} sa bude pýtať, ty odpovedáš áno alebo nie.</p>${tl("fin","Začať finále","hl")}`;
     return `<h2>${meno(f.p)} je na vrchole!</h2><p>Na výhru treba uhádnuť finálové slovo z témy ${esc(TEMY[f.t].n)}. Ak to nevyjde, ide o ${Hra.PAD} políčka späť.</p>`+(v?`<p>Slovo uvidí iba ${meno(f.by)}.</p>${tl("odkryfin",`Som ${meno(f.by)}, ukáž mi slovo`,"hl")}`:caka(f.by,`Slovo si práve pozerá ${meno(f.by)}.`))}
   case"du0": return `<h2>Súboj: ${meno(s.du.a)} proti ${meno(s.du.b)}</h2><p>Uvidíte prehádzané písmená. Kto skôr povie správne slovo, vyhráva. Ak to bude ${meno(s.du.a)}, vymenia si miesta.</p>${tl("du","Ukázať písmená","hl")}`;
-  case"du": return casHtml()+`<p>${esc(TEMY[s.du.t].n)}</p></div><div class="pas"><i id="pas"></i></div><div class="pismena" aria-label="Prehádzané písmená">${[...s.du.sc].map(x=>`<b>${esc(x)}</b>`).join("")}</div>${tl("dustop","Niekto to povedal","hl")}`;
+  case"du": return `<h2 class="stred">Aké je to slovo?</h2><p class="stred">Téma: ${esc(TEMY[s.du.t].n)}</p><div class="pismena" aria-label="Prehádzané písmená">${[...s.du.sc].map(x=>`<b>${esc(x)}</b>`).join("")}</div>${tl("dustop","Niekto to povedal","hl")}`;
   case"du1": return `<p>Správne slovo je</p><h2 class="velke">${esc(s.w)}</h2><p>Kto ho povedal skôr?</p>${vyber("duwin",[P(s.du.a),P(s.du.b)])}${tl("duwin","Nikto z nich","tich","")}`;
   case"win": return `<h2 class="velke">Vyhráva ${meno(s.win)}!</h2><p>Finálové slovo bolo: ${esc(s.w)}</p><ul class="hraci">${[...s.pl].sort((a,b)=>(b.i===s.win)-(a.i===s.win)||b.p-a.p).map((p,i)=>`<li>${fig(p.c)}<span>${i+1}. ${esc(p.n)}</span><span>${p.i===s.win?"vrchol":"políčko "+p.p}</span></li>`).join("")}</ul>${rola==="host"?tl("znova","Hrať znova","hl"):`<p>Novú hru spustí hlavný telefón.</p>`}`;
   }return"";
@@ -225,14 +225,18 @@ function kresli(){
     $("#lista").innerHTML=s.pl.map(p=>`<div class="${p.i===s.who&&s.ph!=="lobby"?"on":""}">${fig(p.c)}<span>${esc(p.n)}</span><b>${p.p}</b>${p.x2?"<i>×2</i>":""}${p.sh?"<i>štít</i>":""}${p.sk?'<i class="zle">spí</i>':""}${p.ht?'<i class="zle">½ času</i>':""}</div>`).join("");
     if(s.ph==="tema")$("#lista .on")?.scrollIntoView({inline:"center",block:"nearest"});
   }
+  // hráč na rade stojí veľký na okraji panela
+  const v=M3&&s&&ekran==="hra"&&!(rola==="hrac"&&!moji().length)?{tema:s.who,slovo:moj(s.who)?s.who:"",fin0:s.fin?.p,win:s.win}[s.ph]:"",hr=$("#hrdina");hr.hidden=!v;$("#spodok").classList.toggle("sh",!!v);if(v){const c=P(v).c;hr.style.backgroundPosition=`${(c%12)/11*100}% ${Math.floor(c/12)%4/3*100}%`}posunute();
   mapa();
   const k=$("#konf"),win=s?.ph==="win";if(k&&win&&!k.innerHTML)k.innerHTML=Array.from({length:34},(_,i)=>`<g transform="translate(${(i*73)%400} 0)"><rect class="kvapka" style="animation-delay:${-(i%13)*.21}s" width="8" height="12" rx="2" fill="${FARBY[i%8]}"/></g>`).join("");else if(k&&!win)k.innerHTML="";
   hodiny();
 }
+const posunute=()=>$("#spodok").classList.toggle("dole",panel.scrollTop>6);
+panel.addEventListener("scroll",posunute,{passive:true});
 let poslS=-1;
 function hodiny(){
-  const e=$("#cas");if(!e||!s?.tm)return;const l=bezi?Math.max(0,koniecCasu-Date.now()):s.tm.left,sek=Math.ceil(l/1000);
-  e.textContent=Math.floor(sek/60)+":"+String(sek%60).padStart(2,"0");e.classList.toggle("malo",sek<=20);$("#pas").style.transform=`scaleX(${l/s.tm.max})`;
+  const e=$("#cas"),o=$("#hodiny"),ma=!!s?.tm&&["had","fin","du"].includes(s.ph);o.hidden=!ma;$("#spodok").classList.toggle("ma",ma);if(!ma)return;const l=bezi?Math.max(0,koniecCasu-Date.now()):s.tm.left,sek=Math.ceil(l/1000);
+  e.textContent=Math.floor(sek/60)+":"+String(sek%60).padStart(2,"0");o.classList.toggle("malo",sek<=20);o.style.setProperty("--p",l/s.tm.max);
   if(bezi&&sek<=10&&sek>0&&sek!==poslS)hraj.tik();poslS=sek;
 }
 setInterval(()=>{ if(rola==="host"&&g){if(Hra.tik(g)){uloz();zverejni()}else if(siet&&g.tm?.run&&Date.now()-casPub>5000){casPub=Date.now();siet.posli(Hra.von(g))}} hodiny()},200);
@@ -240,7 +244,7 @@ setInterval(()=>{ if(rola==="host"&&g){if(Hra.tik(g)){uloz();zverejni()}else if(
 /* ---------- pravidlá a menu ---------- */
 let potvrd="";
 function menu(){
-  okno.hidden=false;okno.innerHTML=`<div>${tl("zavri","Zavrieť","hl")}
+  okno.hidden=false;okno.innerHTML=`<div>${tl("zavri","Zavrieť","zlte")}
   <h2>Ako sa hrá</h2>
   <p>Hráč na ťahu si vyberie jednu z troch tém a myslí na slovo. Ostatní sa pýtajú otázky, na ktoré odpovedá iba áno alebo nie. Na uhádnutie majú 3 minúty.</p>
   <p>Kto uhádne, ide o 1, 2 alebo 3 políčka podľa obtiažnosti. Hráč, ktorý si slovo myslel, ide o 1. Ak nikto neuhádne, nikto sa nepohne.</p>
@@ -286,7 +290,7 @@ document.addEventListener("keyup",skry);
 document.addEventListener("contextmenu",e=>{if(e.target.closest("button"))e.preventDefault()});
 
 /* ---------- štart ---------- */
-if(M3)document.fonts?.load("800 40px Grandstander").then(()=>{mapaKluc="";mapa()},()=>{});
+if(M3)document.fonts?.load('800 40px "Baloo 2"').then(()=>{mapaKluc="";mapa()},()=>{});
 const zHash=()=>/^#hra-([a-z]{4})$/i.exec(location.hash)?.[1];
 addEventListener("hashchange",()=>{const k=zHash();if(k&&!rola)pripoj(k)});
 const h=window.claude?.hot; h?.snapshot?.(()=>rola==="host"?{g,kod}:rola==="hrac"?{pr:kod}:{});
