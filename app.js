@@ -145,10 +145,33 @@ const figury=()=>{const ob=s?s.pl.map(p=>p.c):[];if(ob.includes(cHrac))cHrac=Arr
   return `<div class="figury" id="figury">${Array.from({length:48},(_,i)=>i).filter(i=>!ob.includes(i)).map(i=>`<button data-a="figura" data-v="${i}" aria-pressed="${i===cHrac}" aria-label="Panáčik ${i+1}">${fig(i)}</button>`).join("")}</div>`};
 const pridaj=t=>`<form id="fpridaj" class="stlpec"><label>${t}<input id="meno" maxlength="14" autocomplete="off" placeholder="Napríklad Babka"></label>${figury()}<button>${rola==="host"?"Pridať hráča":"Vstúpiť do hry"}</button></form>`;
 
+const IKQR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8.500 8.500h2v2h-2zM13.500 8.500h2v2h-2zM8.500 13.500h2v2h-2zM13.500 13.500h2v2"/></svg>`;
+/* ---------- skenovanie QR kódu kamerou ---------- */
+let kamera=null;
+function zavriKameru(){if(!kamera)return;kamera.zive=false;kamera.prud?.getTracks().forEach(t=>t.stop());kamera=null}
+async function skenuj(){
+  zavriKameru();const k=kamera={zive:true,prud:null};
+  okno.hidden=false;okno.innerHTML=`<div class="kamera"><h2>Namier na QR kód</h2><p id="kamtext">Kód je na hlavnom telefóne. Zapínam kameru…</p><div class="hladacik"><video playsinline muted autoplay></video></div>${tl("zavri","Zavrieť","tich")}</div>`;
+  const zle=t=>{if(kamera!==k)return;zavriKameru();const p=$("#kamtext");if(p)p.textContent=t;$(".hladacik")?.remove()};
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error("niet");
+    const[prud]=await Promise.all([navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false}),window.jsQR?0:Siet.skript("jsqr.js")]);
+    if(!k.zive||okno.hidden){prud.getTracks().forEach(t=>t.stop());return}
+    k.prud=prud;const v=$(".hladacik video");v.srcObject=prud;await v.play().catch(()=>{});$("#kamtext").textContent="Kód je na hlavnom telefóne.";
+    const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+    const pozri=()=>{if(!k.zive)return;if(v.videoWidth){const q=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*q;c.height=v.videoHeight*q;x.drawImage(v,0,0,c.width,c.height);
+        const n=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:"dontInvert"}),m=n&&/#hra-([a-z]{4})/i.exec(n.data);
+        if(m){zavriKameru();okno.hidden=true;hraj.dobre();navigator.vibrate?.(80);pripoj(m[1]);return}
+        if(n?.data)$("#kamtext").textContent="Toto nie je kód z tejto hry. Skús kód na hlavnom telefóne."}
+      setTimeout(pozri,120)};pozri();
+  }catch(e){zle(e.name==="NotAllowedError"?"Kamera nie je povolená. Povoľ ju pre túto stránku v nastaveniach, alebo zadaj štyri písmená.":"Kamera sa tu nedá použiť. Naskenuj kód bežnou appkou Fotoaparát, alebo zadaj štyri písmená.")}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&kamera){zavriKameru();okno.hidden=true}});
+
 function domovHtml(){
-  if(ekran==="kod")return `<h2>Pripojiť sa k hre</h2><form id="fkod" class="stlpec"><label>Štyri písmená z hlavného telefónu<input id="kod" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD"></label><button class="hl">Pripojiť sa</button></form>${tl("domov","Späť","tich")}`;
+  if(ekran==="kod")return `<h2>Pripojiť sa k hre</h2>${tl("sken",`${IKQR}Naskenovať QR kód`,"hl sken")}<form id="fkod" class="stlpec"><label>Alebo zadaj štyri písmená z hlavného telefónu<input id="kod" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD"></label><button class="zlte">Pripojiť sa</button></form>${tl("domov","Späť","tich")}`;
   const u=sklad.daj("hra"),ide=u?.g?.pl?.length&&u.g.ph!=="win"&&Date.now()-u.cas<864e5;
-  return (ide?tl("pokracuj","Pokračovať v hre","hl"):"")+tl("jeden","Hrať na jednom telefóne",ide?"":"hl")+tl("viac","Každý na svojom telefóne",ide?"":"zlte")+`<div class="rad">${tl("kod","Mám kód","tich")}${tl("menu","Pravidlá","tich")}</div>`;
+  return (ide?tl("pokracuj","Pokračovať v hre","hl"):"")+tl("jeden","Hrať na jednom telefóne",ide?"":"hl")+tl("viac","Každý na svojom telefóne",ide?"":"zlte")+`<div class="rad">${tl("kod","Pripojiť sa","tich")}${tl("menu","Pravidlá","tich")}</div>`;
 }
 function siethtml(){
   if(!kod)return"";
@@ -272,7 +295,7 @@ document.addEventListener("click",e=>{
   if(a!=="koniec"&&a!=="von"&&a!=="spat")potvrd="";
   const ak={
     jeden:()=>zalozit(false),viac:()=>zalozit(true),pokracuj,domov,menu,siet:otvorSiet,
-    kod(){siet?.koniec();siet=null;rola="";s=null;ekran="kod";kresli();$("#kod")?.focus()},
+    kod(){siet?.koniec();siet=null;rola="";s=null;ekran="kod";kresli()},
     figura(){cHrac=+v;kresli()},len:()=>urob({t:"len",v:+v}),start:()=>urob({t:"start"}),
     von(){if(!okno.hidden&&potvrd!==v){potvrd=v;hlas("Ťukni ešte raz a hráč odíde z hry.");return}potvrd="";urob({t:"leave",p:v});okno.hidden=true},
     tema:()=>urob({t:"tema",v:+v}),slovo:()=>urob({t:"slovo",v}),vlastne(){vlastne=v==="1"?s.kolo:false;kresli()},
@@ -280,7 +303,7 @@ document.addEventListener("click",e=>{
     ano:()=>urob({t:"ano",p:v}),nie:()=>urob({t:"nie"}),nikto:()=>urob({t:"nikto"}),buzz:()=>urob({t:"buzz",p:v}),
     dalej:()=>urob({t:"dalej",k:s.kolo}),fin:()=>urob({t:"fin"}),du:()=>urob({t:"du"}),dustop:()=>urob({t:"dustop"}),duwin:()=>urob({t:"duwin",v}),
     spat(){if(!s?.sp)return;if(bezi&&potvrd!=="spat"+s.sp.n){potvrd="spat"+s.sp.n;hlas("Čas beží. Ťukni ešte raz a vrátiš posledný krok.");return}potvrd="";urob({t:"spat",k:s.sp.n})},
-    znova:()=>urob({t:"znova"}),skip(){okno.hidden=true;urob({t:"skip"})},zavri(){okno.hidden=true},prehlad:()=>nastavPrehlad(!prehlad),
+    znova:()=>urob({t:"znova"}),skip(){okno.hidden=true;urob({t:"skip"})},zavri(){zavriKameru();okno.hidden=true},sken:skenuj,prehlad:()=>nastavPrehlad(!prehlad),
     zvuk(){zvuk=!zvuk;sklad.daj_do("zvuk",zvuk);menu()},
     koniec(){if(potvrd!=="koniec"){potvrd="koniec";const y=okno.scrollTop;menu();okno.scrollTop=y;return}potvrd="";
       if(rola==="hrac")moji().forEach(p=>urob({t:"leave",p:p.i}));setTimeout(domov,rola==="hrac"?400:0)},
@@ -291,7 +314,7 @@ const skry=()=>document.querySelectorAll("[data-drz].vid").forEach(b=>{b.classLi
 const ukaz=b=>{b.classList.add("vid");b.textContent=b.dataset.drz};
 document.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-drz]");if(b)ukaz(b)});
 for(const u of["pointerup","pointercancel","blur"])addEventListener(u,skry);
-document.addEventListener("keydown",e=>{const b=e.target.closest?.("[data-drz]");if(b&&e.key===" "&&!e.repeat)ukaz(b);if(e.key==="Escape")okno.hidden=true});
+document.addEventListener("keydown",e=>{const b=e.target.closest?.("[data-drz]");if(b&&e.key===" "&&!e.repeat)ukaz(b);if(e.key==="Escape"){zavriKameru();okno.hidden=true}});
 document.addEventListener("keyup",skry);
 document.addEventListener("contextmenu",e=>{if(e.target.closest("button"))e.preventDefault()});
 
