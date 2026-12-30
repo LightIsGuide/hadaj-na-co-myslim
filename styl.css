@@ -98,6 +98,7 @@ label{display:grid;gap:5px}
 .hraci{display:grid;gap:9px;padding:0;margin:0;list-style:none}
 .hraci li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--biela);color:var(--noc);border-radius:20px;padding:4px 14px 4px 10px;font-size:20px;min-height:62px;overflow:hidden}
 .hraci .fig{width:44px;align-self:end}
+.hraci.dva{grid-template-columns:repeat(2,minmax(0,1fr))}.dva li{grid-template-columns:38px minmax(0,1fr) auto;gap:7px;font-size:17px;line-height:1.1;min-height:56px;padding:3px 10px 3px 7px}.dva .fig{width:38px}.dva span{overflow-wrap:anywhere}.dva small{font-size:13px}.dva button{width:36px}
 .hraci small{display:block;font-size:15px;line-height:1.1;color:#48607f}
 .hraci button{min-height:44px;width:44px;padding:4px 0 0;margin:0 -8px 0 0;background:#e6eef7;color:var(--noc);box-shadow:none;border-radius:14px;font-size:26px}
 .figury{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:start;gap:8px;overflow-x:auto;padding:4px 4px 8px;scrollbar-width:none}
@@ -110,6 +111,10 @@ label{display:grid;gap:5px}
 .dlzka button[aria-pressed=true]{background:var(--slnko);color:#4a2f00}
 .dlzka small{display:block;font-size:15px;font-weight:600}
 .sken{display:flex;align-items:center;justify-content:center;gap:10px}.sken svg{width:32px;height:32px;margin-top:-4px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+.blok{display:grid;gap:12px;background:var(--hlboka);border-radius:28px;padding:16px}.blok h2{font-size:25px}
+#fkod{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}#fkod button{font-size:21px;min-height:56px}#kod{text-transform:uppercase;letter-spacing:.22em;font-weight:800;font-size:26px}
+#fkod:not(:focus-within) #kod:placeholder-shown{text-align:left}
+.kod b{letter-spacing:.05em}.kod.caka{min-height:164px}
 .hladacik{position:relative;border-radius:30px;overflow:hidden;background:var(--noc);aspect-ratio:1;box-shadow:0 0 0 5px #fff}
 .hladacik video{width:100%;height:100%;object-fit:cover;display:block}
 .hladacik::after{content:"";position:absolute;inset:17%;border:6px solid var(--slnko);border-radius:26px}
@@ -146,5 +151,6 @@ label{display:grid;gap:5px}
  #hrdina{display:none}.sh #panel>h2:first-of-type{width:100%;margin-right:auto}
  #menu{right:52px}#prehlad{right:52px;bottom:16px}#lista{right:90px}
 }
+@media(max-width:350px){.kod{gap:11px;padding:12px}.kod svg{width:112px;height:112px}.kod b{font-size:36px}.kod span{font-size:15px}.sken{font-size:18px}}
 @media(max-height:640px) and (max-width:819px){.viem{min-height:76px;font-size:34px}#panel{max-height:72dvh;gap:10px;padding-top:18px}h2{font-size:26px}#hrdina{display:none}.sh #panel>h2:first-of-type{width:100%;margin-right:auto;min-height:0}#spodok.ma #panel{padding-top:38px}#hodiny{width:84px;height:84px;top:-50px}#hodiny b{width:68px;height:68px;font-size:27px}.tema{min-height:64px}#titul{padding-top:20px}#titul h1{font-size:54px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

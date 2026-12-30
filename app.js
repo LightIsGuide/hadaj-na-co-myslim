@@ -10,7 +10,7 @@ const dev=sklad.daj("dev")||nid(); sklad.daj_do("dev",dev);
 let g=null;            // celý stav hry (len hlavný telefón)
 let s=null;            // zobrazený stav
 let rola="";           // "" úvod, "host", "hrac"
-let ekran="domov";     // domov | kod | hra
+let ekran="domov";     // domov | hra
 let kod="",siet=null,sietStav="",pripojeni=[],spojene=true;
 let fronta=[],mojeId=[],poslKluc="",odkryte="",vlastne=false,cHrac=0,koniecCasu=0,bezi=false,zvuk=sklad.daj("zvuk")!==false;
 let casPub=0,qrSvg="";
@@ -171,22 +171,23 @@ async function skenuj(){
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&kamera){zavriKameru();okno.hidden=true}});
 
 function domovHtml(){
-  if(ekran==="kod")return `<h2>Pripojiť sa k hre</h2>${tl("sken",`${IKQR}Naskenovať QR kód`,"hl sken")}<form id="fkod" class="stlpec"><label>Alebo zadaj štyri písmená z hlavného telefónu<input id="kod" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD"></label><button class="zlte">Pripojiť sa</button></form>${tl("domov","Späť","tich")}`;
   const u=sklad.daj("hra"),ide=u?.g?.pl?.length&&u.g.ph!=="win"&&Date.now()-u.cas<864e5;
-  return (ide?tl("pokracuj","Pokračovať v hre","hl"):"")+tl("jeden","Hrať na jednom telefóne",ide?"":"hl")+tl("viac","Každý na svojom telefóne",ide?"":"zlte")+`<div class="rad">${tl("kod","Pripojiť sa","tich")}${tl("menu","Pravidlá","tich")}</div>`;
+  return (ide?tl("pokracuj","Pokračovať v hre","zlte"):"")+tl("nova","Nová hra","hl")+
+  `<div class="blok"><h2>Pripojiť sa k hre</h2><form id="fkod"><input id="kod" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD" aria-label="Štyri písmená z hlavného telefónu"><button class="zlte">Pripojiť</button></form><p class="mal">Štyri písmená vidno na hlavnom telefóne. Alebo z neho naskenuj QR kód.</p>${tl("sken",`${IKQR}Naskenovať QR kód`,"sken")}</div>
+  <div class="rad">${tl("menu","Pravidlá","tich")}</div>`;
 }
 function siethtml(){
   if(!kod)return"";
-  if(sietStav==="caka")return `<p>Pripravujem pripojenie…</p>`;
-  if(sietStav==="ide")return `<div class="kod">${qrSvg}<div><b>${kod}</b><span>Naskenujte QR kód alebo v hre zadajte tieto písmená.</span></div></div>${tl("kopir","Skopírovať odkaz","tich")}${Siet.vClaude()?`<p class="mal">Ostatní potrebujú vlastný účet Claude a pozvánku na túto stránku. Kto ho nemá, toho pridaj nižšie a bude hrať na tvojom telefóne.</p>`:""}`;
-  return `<p>${sietStav==="ucet"?"Pripojenie telefónov tu nie je dostupné. Treba byť prihlásený v Claude.":"Pripojenie sa nepodarilo. Skontroluj internet."} Zatiaľ môžete hrať na tomto telefóne.</p>${tl("siet","Skúsiť znova","tich")}`;
+  if(sietStav==="caka")return `<div class="kod caka"><div><b>${kod}</b><span>Pripravujem QR kód pre ďalšie telefóny…</span></div></div>`;
+  if(sietStav==="ide")return `<div class="kod">${qrSvg}<div><b>${kod}</b><span>Na druhom telefóne naskenujte tento kód, alebo v hre zadajte štyri písmená.</span></div></div>${tl("kopir","Skopírovať odkaz","tich")}${Siet.vClaude()?`<p class="mal">Ostatní potrebujú vlastný účet Claude a pozvánku na túto stránku. Kto ho nemá, toho pridaj nižšie a bude hrať na tvojom telefóne.</p>`:""}`;
+  return `<p>${sietStav==="ucet"?"Ďalšie telefóny sa tu nedajú pripojiť. Treba byť prihlásený v Claude.":"Ďalšie telefóny sa teraz nedajú pripojiť. Skontroluj internet."} Na tomto telefóne môžete hrať hneď.</p>${tl("siet","Skúsiť znova","tich")}`;
 }
 function lobby(){
   const h=rola==="host",ja=moji();
   if(!h&&!ja.length)return `<h2>Hra ${esc(kod)}</h2>${pridaj("Tvoje meno")}`;
-  return `<h2>${h?(kod?"Pozvi hráčov":"Kto hrá?"):"Si v hre"}</h2>${h?siethtml():`<p>Počkaj, kým hru spustí hlavný telefón.</p>`}
-  ${h?pridaj(kod?"Pridaj seba alebo hráča bez telefónu":"Meno hráča alebo tímu"):""}
-  ${s.pl.length?`<ul class="hraci">${s.pl.map(p=>`<li>${fig(p.c)}<span>${esc(p.n)}${kod?`<small>${p.d===dev?"na tomto telefóne":h?(pripojeni.includes(p.d)?"pripojený telefón":"telefón je odpojený"):""}</small>`:""}</span>${h||p.d===dev?`<button data-a="von" data-v="${p.i}" aria-label="Odobrať: ${esc(p.n)}">×</button>`:""}</li>`).join("")}</ul>`:""}
+  return `<h2>${h?"Kto hrá?":"Si v hre"}</h2>${h?siethtml():`<p>Počkaj, kým hru spustí hlavný telefón.</p>`}
+  ${s.pl.length?`<ul class="hraci dva">${s.pl.map(p=>`<li>${fig(p.c)}<span>${esc(p.n)}${kod?`<small>${p.d===dev?"tento telefón":h?(pripojeni.includes(p.d)?"pripojený":"odpojený"):""}</small>`:""}</span>${h||p.d===dev?`<button data-a="von" data-v="${p.i}" aria-label="Odobrať: ${esc(p.n)}">×</button>`:""}</li>`).join("")}</ul>`:""}
+  ${h?pridaj("Pridaj hráča na tomto telefóne"):""}
   ${h?`
   <div class="stlpec"><p>Dĺžka cesty</p><div class="dlzka">${[[15,"krátka"],[20,"stredná"],[30,"dlhá"]].map(([n,t])=>`<button data-a="len" data-v="${n}" aria-pressed="${s.len===n}">${n} políčok<small>${t}</small></button>`).join("")}</div></div>
   <button class="hl start" data-a="start" ${s.pl.length<2?"disabled":""}>${s.pl.length<2?"Pridaj aspoň 2 hráčov":"Začať hru"}</button>`:""}`;
@@ -240,7 +241,7 @@ function kresli(){
   app.className=(ekran==="hra"&&s?"hra":"domov");
   let h;
   if(ekran!=="hra")h=domovHtml();
-  else if(!s)h=`<h2>${sietStav==="caka"?"Pripájam sa k hre "+esc(kod):"Hra "+esc(kod)+" sa nenašla"}</h2><p>${sietStav==="caka"?"Chvíľu to potrvá…":sietStav==="ucet"?"Na pripojenie treba byť prihlásený v Claude a mať pozvánku na túto stránku.":"Skontroluj kód a či je hra na hlavnom telefóne otvorená."}</p>${sietStav==="caka"?"":tl("kod","Zadať kód znova","hl")}${tl("domov","Späť","tich")}`;
+  else if(!s)h=`<h2>${sietStav==="caka"?"Pripájam sa k hre "+esc(kod):"Hra "+esc(kod)+" sa nenašla"}</h2><p>${sietStav==="caka"?"Chvíľu to potrvá…":sietStav==="ucet"?"Na pripojenie treba byť prihlásený v Claude a mať pozvánku na túto stránku.":"Skontroluj kód a či je hra na hlavnom telefóne otvorená."}</p>${sietStav==="caka"?"":tl("domov","Skúsiť znova","hl")}`;
   else h=(rola==="hrac"&&!spojene?`<p>Spojenie s hlavným telefónom vypadlo. Skúšam to znova…</p>`:"")+(s.ph==="lobby"?lobby():rola==="hrac"&&!moji().length?`<h2>Hra už beží</h2>${pridaj("Pridaj sa. Tvoje meno")}`:kolo());
   if(h!==bolo){
     const st={},a=document.activeElement?.id,sc=$("#figury")?.scrollLeft;panel.querySelectorAll("input").forEach(e=>st[e.id]=e.value);
@@ -291,13 +292,13 @@ document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.id;
   if(f==="fpridaj")vstup();
   if(f==="fkod"){const k=$("#kod").value.trim();/^[a-z]{4}$/i.test(k)?pripoj(k):hlas("Kód má štyri písmená.")}
   if(f==="fvlastne")urob({t:"slovo",v:$("#vlastne").value,own:1})});
+document.addEventListener("input",e=>{if(e.target.id==="kod"&&/^[a-z]{4}$/i.test(e.target.value.trim()))pripoj(e.target.value.trim())});
 document.addEventListener("click",e=>{
   const pk=e.target.closest("[data-pole]");if(pk){const d=POLE[pk.dataset.pole];if(d)hlas(`${d[0]}. ${d[1]}`);return}
   const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
   if(a!=="koniec"&&a!=="von"&&a!=="spat")potvrd="";
   const ak={
-    jeden:()=>zalozit(false),viac:()=>zalozit(true),pokracuj,domov,menu,siet:otvorSiet,
-    kod(){siet?.koniec();siet=null;rola="";s=null;ekran="kod";kresli()},
+    nova:()=>zalozit(true),pokracuj,domov,menu,siet:otvorSiet,
     figura(){cHrac=+v;if(M3)Ludia.stiahni(cHrac);kresli()},len:()=>urob({t:"len",v:+v}),start:()=>urob({t:"start"}),
     von(){if(!okno.hidden&&potvrd!==v){potvrd=v;hlas("Ťukni ešte raz a hráč odíde z hry.");return}potvrd="";urob({t:"leave",p:v});okno.hidden=true},
     tema:()=>urob({t:"tema",v:+v}),slovo:()=>urob({t:"slovo",v}),vlastne(){vlastne=v==="1"?s.kolo:false;kresli()},

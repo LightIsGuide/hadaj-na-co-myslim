@@ -34,7 +34,7 @@ const kv=ulozG("kv",()=>new T.BoxGeometry(1,1,1)),gu=ulozG("gu",()=>new T.Sphere
 const box=(w,h,d,f,x,y,z,ry=0,rx=0,rz=0)=>daj(kv,f,M4(x,y+h/2,z,rx,ry,rz,w,h,d));
 const rbox=(w,h,d,f,x,y,z,ry=0,r)=>daj(rgeo(w,h,d,r),f,M4(x,y,z,0,ry));
 const valec=(a,b,h,f,x,y,z,n=14,ostre)=>daj(ulozG("v"+[a,b,h,n],()=>new T.CylinderGeometry(a,b,h,n)),f,M4(x,y+h/2,z),ostre);
-const gula=(r,f,x,y,z,sy=1)=>daj(gu,f,M4(x,y,z,0,0,0,r,r*sy,r));
+const gm=new T.SphereGeometry(1,8,6),gula=(r,f,x,y,z,sy=1)=>daj(r<.14?gm:gu,f,M4(x,y,z,0,0,0,r,r*sy,r));
 const kamen=(r,f,x,y,z,sy=.8)=>daj(gum,f,M4(x,y,z,rnd()*3,rnd()*6,0,r,r*sy,r),true);
 const kosos=(s,f,x,y,z,ry=0)=>daj(kv,f,M4(x,y,z,0,ry,Math.PI/4,s,s,.04));
 function strecha(w,h,d,f,x,y,z,ry=0,stit){            // sedlová strecha, hrebeň pozdĺž x
