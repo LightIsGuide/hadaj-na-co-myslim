@@ -133,7 +133,7 @@ function vykonaj(s,x,dev,host){
   case"tema": if(s.ph!=="tema"||!smie(s.who)||![1,2,3].includes(x.v))return false;
     s.lv=x.v;s.tid=s.th[x.v-1];s.ws=slova(s,s.tid,3);s.ph="slovo";break;
   case"slovo": if(s.ph!=="slovo"||!smie(s.who))return false;
-    s.w=String(x.v||"").trim().slice(0,40);s.own=x.own?1:0;s.ph="had";s.typ="";cas(s,s.pol?CAS/2:CAS);break;
+    s.w=String(x.v||"").trim().slice(0,60);s.own=x.own?1:0;s.ph="had";s.typ="";cas(s,s.pol?CAS/2:CAS);break;
   case"buzz": if(s.bz||!p||!smie(x.p)||!(s.ph==="had"&&x.p!==s.who||s.ph==="fin"&&x.p===s.fin.p))return false;
     s.bz=x.p;stop(s);break;
   case"nie": if(!s.bz||!smie(s.ph==="fin"?s.fin.by:s.who))return false; s.bz=null;bez(s);if(!zostava(s))return tik(s);break;
