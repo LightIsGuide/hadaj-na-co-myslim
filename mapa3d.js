@@ -1,7 +1,8 @@
 // 3D mapa: svet, políčka, panáčikovia a kamera. Bez WebGL ostáva kreslená mapa z kresby.js.
 const Mapa3D=(()=>{
 if(!window.THREE||!Ludia)return null;
-const T=THREE,S=2.1,V=1.25,klud=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const T=THREE,S=2.1,klud=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let V=1.25,hemi=null;
 const SIRKA={15:4,20:6,30:7};
 const C=h=>new T.Color(h);
 let R,scena,kam,svetlo,platno,svet=null,cb={};
@@ -10,7 +11,7 @@ let len=0,cesta=[],ciel=new T.Vector3(),stred=new T.Vector3(),vzd=21,vzdC=21,vol
 let sem=7;const rnd=()=>{sem=(sem*16807)%2147483647;return sem/2147483647};
 
 /* ---------- stavebnica: všetko nehybné sa spojí do jedného telesa ---------- */
-let kopa=[];
+let kopa=[],ziarK=[];
 const M4=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 let rod=new T.Matrix4();
 function daj(g,f,m,ostre){let q=g.index?g.toNonIndexed():g.clone();q.applyMatrix4(m?rod.clone().multiply(m):rod);if(ostre)q.computeVertexNormals();
@@ -21,6 +22,9 @@ function daj(g,f,m,ostre){let q=g.index?g.toNonIndexed():g.clone();q.applyMatrix
 function zlej(mat){const n=kopa.reduce((s,k)=>s+k[0].length,0),g=new T.BufferGeometry();
   ["position","normal","color"].forEach((m,j)=>{const a=new Float32Array(n);let o=0;for(const k of kopa){a.set(k[j],o);o+=k[j].length}g.setAttribute(m,new T.BufferAttribute(a,3))});
   kopa=[];const o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;return o}
+const ziara=f=>{const k=kopa;kopa=ziarK;f();kopa=k};                    // časti, ktoré svietia
+const MAT=(r=.78)=>new T.MeshStandardMaterial({vertexColors:true,roughness:r}),MATZ=()=>new T.MeshBasicMaterial({vertexColors:true});
+function hybny(kresli,f,mat){const k=kopa,r=rod;kopa=[];rod=new T.Matrix4();kresli();const m=zlej(mat||MAT());kopa=k;rod=r;svet.add(m);hyb.push(t=>f(m,t));f(m,0);return m}
 const v=(m,f)=>{const s=rod.clone();rod.multiply(m);f();rod=s};
 const kes=new Map(),ulozG=(k,f)=>{if(!kes.has(k))kes.set(k,f());return kes.get(k)};
 function rgeo(w,h,d,r=.12){return ulozG("r"+[w,h,d,r],()=>{const b=Math.min(r*.6,h*.4),W=w/2-b,D=d/2-b,q=Math.max(.01,r-b*.3),s=new T.Shape();
@@ -95,9 +99,10 @@ function trasa(n){
     for(let k=1;k<3&&b.length<=n;k++)b.push({x,z:r*3+k,y:(r+k/3)*V,r,sp:1});r++;s=-s}
   return b}
 const PASY=["#e8443f","#f59b23","#2f9e57","#4a7fe0"];
-const IKF={fwd:"#ffc928",x2:"#ffc928",shield:"#ffc928",again:"#ffc928",back:"#e0304f",skip:"#e0304f",half:"#e0304f",duel:"#2f6fe0"};
-function lice(k,n,pas){
-  const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),f=IKF[k]||"#fff6df",tm="#3a1a0e";
+const PRIRODA={tatry:{V:1.25,potok:1,obloha:"#9bdcf5",hmla:["#b5e6f7",44,105],hemi:["#eaf7ff","#d9bd8a",1.7],slnko:["#ffe9c2",3.3],pasy:PASY,podstavec:"#6d4a33"},...(window.Svety3D?.PRIRODA||{})};
+const IKF={fwd:"#ffc928",x2:"#ffc928",shield:"#ffc928",again:"#ffc928",back:"#e0304f",skip:"#e0304f",half:"#e0304f",duel:"#2f6fe0",lan:"#ffc928",del:"#ffc928",dar:"#ffc928",med:"#e0304f",vln:"#e0304f",lad:"#e0304f",dier:"#7a3fd0",ufo:"#7a3fd0"};
+function lice(k,n,pas,zak){
+  const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),f=IKF[k]||zak||"#fff6df",tm="#3a1a0e";
   x.fillStyle=f;x.fillRect(0,0,256,256);
   if(k&&k!=="fin"&&k!=="start"){x.strokeStyle="#ffffffaa";x.lineWidth=9;x.strokeRect(20,20,216,216)}
   else{x.fillStyle=pas;x.fillRect(0,196,256,60);x.fillStyle=tm;x.fillRect(0,192,256,5);x.strokeStyle="#fffdf8";x.lineWidth=5;x.beginPath();for(let i=0;i<=8;i++)x.lineTo(i*32,i%2?212:240);x.stroke()}
@@ -108,14 +113,35 @@ function lice(k,n,pas){
   else text(n,112,tm);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 
-function postav(n,mapa){
-  if(svet){scena.remove(svet);svet.traverse(o=>{if(o.isMesh&&!o.userData.kes){o.geometry.dispose();for(const m of[].concat(o.material)){m.map?.dispose();m.dispose()}}})}
-  svet=new T.Group();scena.add(svet);dlazby.length=hyb.length=0;kopa=[];rod=new T.Matrix4();sem=11;len=n;
+function postav(n,mapa,druh="tatry"){
+  const PR=PRIRODA[druh]||PRIRODA.tatry;V=PR.V;scena.background=C(PR.obloha);scena.fog=new T.Fog(...PR.hmla);hemi.color=C(PR.hemi[0]);hemi.groundColor=C(PR.hemi[1]);hemi.intensity=PR.hemi[2];svetlo.color=C(PR.slnko[0]);svetlo.intensity=PR.slnko[1];
+  if(svet){scena.remove(svet);svet.traverse(o=>{if((o.isMesh||o.isPoints)&&!o.userData.kes){o.geometry.dispose();for(const m of[].concat(o.material)){m.map?.dispose();m.dispose()}}})}
+  svet=new T.Group();scena.add(svet);dlazby.length=hyb.length=0;kopa=[];ziarK=[];rod=new T.Matrix4();sem=11;len=n;
   const W=SIRKA[n],tr=trasa(n),rad=tr[n].r+1,obs=new Set(tr.map(t=>t.x+","+t.z));
   cesta=tr.map(t=>bod(t.x,t.z,t.y+.3));
+  const x0=-4.6,x1=W+2.3,sx=(x0+x1)/2*S,sw=(x1-x0)*S;
+  const mam=[];const L=(r,gx,gz,f,pol=.75)=>{mam.push([gx,r*3+gz,pol]);f(gx*S,r*V+.02,-(r*3+gz)*S)};
+  const volno=(gx,gz,o)=>!mam.some(([a,b,c])=>Math.hypot(a-gx,b-gz)<c+o)&&!tr.some(t=>Math.abs(t.x-gx)<.5+o&&Math.abs(t.z-gz)<.5+o)&&(!PR.potok||Math.abs(gx-W-1)>.55+o*.6);
+  // podstavce políčok
+  const roz=S*.965;
+  tr.forEach((t,i)=>{const p=cesta[i],h=t.sp?(t.y-t.r*V)+.24:.24;if(i&&i<n)PR.noha?PR.noha({box,rbox,valec,ziara,gula,S,V},t,p,i):box(S*1.0,h,S*1.0,PR.podstavec,p.x,p.y-.06-h,p.z);
+    const k=i===n?"fin":i?mapa[i]||"":"start",g=rgeo(roz,.24,roz,.16),f=IKF[k]||PR.dlazba||"#fff1d2",vel=i===n?1.25:1;
+    const o=new T.Group();o.position.set(p.x,p.y-.2,p.z);o.scale.set(vel,1,vel);
+    const t1=new T.Mesh(g,new T.MeshStandardMaterial({color:C(f).multiplyScalar(.82),roughness:.55}));t1.userData.kes=1;t1.castShadow=t1.receiveShadow=true;
+    const t2=new T.Mesh(new T.PlaneGeometry(roz-.24,roz-.24),new T.MeshStandardMaterial({map:lice(k,i,PR.pasy[t.r%4],PR.dlazba),roughness:.5}));t2.rotation.x=-Math.PI/2;t2.position.y=.243;t2.receiveShadow=true;
+    o.add(t1,t2);o.userData={i,k,y:p.y-.2,dr:0};svet.add(o);dlazby.push(o)});
+  // vlajka v cieli
+  const c=cesta[n],zr=new T.Mesh(new T.CylinderGeometry(.05,.05,2.6,8),new T.MeshStandardMaterial({color:"#fff8ea"}));zr.position.set(c.x-.75,c.y+1.3,c.z-.75);zr.castShadow=true;
+  const vg=new T.PlaneGeometry(1.25,.75,10,1);vg.translate(.62,0,0);const vl=new T.Mesh(vg,new T.MeshStandardMaterial({color:"#e0203f",side:T.DoubleSide,roughness:.6}));vl.position.set(c.x-.7,c.y+2.2,c.z-.75);vl.rotation.y=-.5;vl.castShadow=true;svet.add(zr,vl);
+  const z0=Float32Array.from(vg.attributes.position.array);hyb.push(t=>{const p=vg.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(z0[i*3]*5-t*6)*.13*z0[i*3]);p.needsUpdate=true;vg.computeVertexNormals()});
+  const K={T,S,V,W,n,rad,tr,cesta,x0,x1,sx,sw,mam,L,volno,rnd,C,M4,daj,v,box,rbox,rgeo,ulozG,valec,gula,kamen,kosos,strecha,smrek,strom,ker,kvet,drevenica,stanok,lampa,plot,chata,hrib,stit,ziara,hybny,hyb,svet,zlej,MAT,MATZ,oblaky,klud};
+  (druh==="tatry"||!window.Svety3D?.[druh]?tatry:Svety3D[druh])(K);
+  if(kopa.length)svet.add(zlej(MAT(PR.drsnost||.78)));
+  if(ziarK.length){kopa=ziarK;ziarK=[];const m=zlej(MATZ());m.castShadow=m.receiveShadow=false;svet.add(m)}
+}
+function tatry({W,n,rad,tr,x0,x1,sx,sw,mam,L,volno}){
   const typ=rad===3?["dedina","les","tatry"]:["dedina","mesto","les","tatry"];
   const ZEM={dedina:"#8fd14f",mesto:"#c9c4bb",les:"#4fa84a",tatry:"#eef6fd"},HR={dedina:"#b87a45",mesto:"#a89f92",les:"#8a6a48",tatry:"#8595ad"};
-  const x0=-4.6,x1=W+2.3,sx=(x0+x1)/2*S,sw=(x1-x0)*S;
   // terasy
   for(let r=0;r<rad;r++){const t=typ[r],zp=r*3-(r?.62:2.3),zk=r===rad-1?r*3+6:r*3+2.4,d=(zk-zp)*S,z=-(zp+zk)/2*S;
     rbox(sw,r*V+3,d,HR[t],sx,-3.1,z,0,.5);rbox(sw+.12,.34,d+.12,ZEM[t],sx,r*V-.3,z,0,.4);
@@ -124,17 +150,7 @@ function postav(n,mapa){
   const px=(W+1)*S;for(let r=0;r<rad;r++){const zp=r*3-(r?.62:2.3),zk=r===rad-1?r*3+2.2:r*3+2.4,d=(zk-zp)*S,z=-(zp+zk)/2*S;
     box(1.75,.03,d,typ[r]==="tatry"?"#cfe2f1":"#e9d6a4",px,r*V+.035,z);box(1.35,.04,d,"#43b9ea",px,r*V+.045,z);for(let i=0;i<5;i++)box(.34+rnd()*.3,.02,.07,"#c9f1ff",px-.35+rnd()*.7,r*V+.08,z-d/2+rnd()*d);
     box(1.35,V+.06,.1,"#7ad3f5",px,r*V-V,-zp*S+.1);for(const a of[-.4,-.05,.35])box(.12,V,.12,"#ffffff",px+a,r*V-V,-zp*S+.12);for(let i=0;i<5;i++)gula(.2,"#ffffff",px-.5+i*.25,r*V-V+.1,-zp*S+.3,.7)}
-  // podstavce políčok
-  const roz=S*.965;
-  tr.forEach((t,i)=>{const p=cesta[i],h=t.sp?(t.y-t.r*V)+.24:.24;if(i&&i<n)box(S*1.0,h,S*1.0,"#6d4a33",p.x,p.y-.06-h,p.z);
-    const k=i===n?"fin":i?mapa[i]||"":"start",g=rgeo(roz,.24,roz,.16),f=IKF[k]||"#fff1d2",vel=i===n?1.25:1;
-    const o=new T.Group();o.position.set(p.x,p.y-.2,p.z);o.scale.set(vel,1,vel);
-    const t1=new T.Mesh(g,new T.MeshStandardMaterial({color:C(f).multiplyScalar(.82),roughness:.55}));t1.userData.kes=1;t1.castShadow=t1.receiveShadow=true;
-    const t2=new T.Mesh(new T.PlaneGeometry(roz-.24,roz-.24),new T.MeshStandardMaterial({map:lice(k,i,PASY[t.r%4]),roughness:.5}));t2.rotation.x=-Math.PI/2;t2.position.y=.243;t2.receiveShadow=true;
-    o.add(t1,t2);o.userData={i,k,y:p.y-.2,dr:0};svet.add(o);dlazby.push(o)});
   // hlavné stavby podľa časti krajiny; gx je stĺpec, gz posun v rade
-  const mam=[];const L=(r,gx,gz,f,pol=.75)=>{mam.push([gx,r*3+gz,pol]);f(gx*S,r*V+.02,-(r*3+gz)*S)};
-  const volno=(gx,gz,o)=>!mam.some(([a,b,c])=>Math.hypot(a-gx,b-gz)<c+o)&&!tr.some(t=>Math.abs(t.x-gx)<.5+o&&Math.abs(t.z-gz)<.5+o)&&Math.abs(gx-W-1)>.55+o*.6;
   for(let r=0;r<rad;r++){const t=typ[r],pr=r%2?0:W-1,o=r%2?1:-1,st=k=>pr+o*k;    // st(k): stĺpec k krokov od spojky
     if(t==="dedina"){L(r,-2.2,.3,(x,y,z)=>drevenica(x,y,z,.25));L(r,st(1.6),1.35,(x,y,z)=>drevenica(x,y,z,0,2));if(W>5)L(r,st(3.6),1.4,(x,y,z)=>studna(x,y,z),.4);L(r,-1.9,1.9,kostol,1.2);
       L(r,1,-1.5,(x,y,z)=>{plot(x-1.5,y,z+.8,7);kopka(x+1.7,y,z)},.9);L(r,3.2,-1.4,(x,y,z)=>stanok(x,y,z,"#e23b54"),.6);
@@ -158,13 +174,12 @@ function postav(n,mapa){
   const more=new T.Mesh(new T.CircleGeometry(130,48),new T.MeshStandardMaterial({color:"#78bf4a",roughness:1}));more.rotation.x=-Math.PI/2;more.position.set(sx,-2.2,-10);more.receiveShadow=true;svet.add(more);
   for(let i=0;i<150;i++){const a=rnd()*6.3,d=17+rnd()*30,x=sx+Math.cos(a)*d,z=-rad*3*S/2+Math.sin(a)*d;if(x>x0*S-2&&x<x1*S+2&&z<7&&z>-(rad*3+6)*S)continue;rnd()<.75?smrek(x,-2.2,z,1.1+rnd()*.9):strom(x,-2.2,z,1.3+rnd()*.7)}
   svet.add(zlej(new T.MeshStandardMaterial({vertexColors:true,roughness:.85})));
-  // vlajka v cieli
-  const c=cesta[n],zr=new T.Mesh(new T.CylinderGeometry(.05,.05,2.6,8),new T.MeshStandardMaterial({color:"#fff8ea"}));zr.position.set(c.x-.75,c.y+1.3,c.z-.75);zr.castShadow=true;
-  const vg=new T.PlaneGeometry(1.25,.75,10,1);vg.translate(.62,0,0);const vl=new T.Mesh(vg,new T.MeshStandardMaterial({color:"#e0203f",side:T.DoubleSide,roughness:.6}));vl.position.set(c.x-.7,c.y+2.2,c.z-.75);vl.rotation.y=-.5;vl.castShadow=true;svet.add(zr,vl);
-  const z0=Float32Array.from(vg.attributes.position.array);hyb.push(t=>{const p=vg.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(z0[i*3]*5-t*6)*.13*z0[i*3]);p.needsUpdate=true;vg.computeVertexNormals()});
+  oblaky("#fff",5);
+}
+function oblaky(farba,pocet,sirka=50){const W=SIRKA[len],rad=trasa(len)[len].r+1,sx=(W-2.3)/2*S;
   // oblaky
-  const om=new T.MeshStandardMaterial({color:"#fff",transparent:true,opacity:.93,roughness:1});
-  for(let i=0;i<5;i++){const o=new T.Group();for(const[a,b,q]of[[0,0,1],[1,-.1,.75],[-1,-.12,.7],[.4,.35,.7]]){const m=new T.Mesh(gu,om);m.userData.kes=1;m.scale.set(q,q*.65,q);m.position.set(a,b,0);o.add(m)}
+  const om=new T.MeshStandardMaterial({color:farba,transparent:true,opacity:.93,roughness:1});
+  for(let i=0;i<pocet;i++){const o=new T.Group();for(const[a,b,q]of[[0,0,1],[1,-.1,.75],[-1,-.12,.7],[.4,.35,.7]]){const m=new T.Mesh(gu,om);m.userData.kes=1;m.scale.set(q,q*.65,q);m.position.set(a,b,0);o.add(m)}
     const z=-(rad*3+1+(i%3)*1.6)*S,y=rad*V+5.500+i%2;o.scale.setScalar(1.1+i*.12);svet.add(o);hyb.push(t=>o.position.set(sx-24+((t*.55+i*11)%50),y,z))}
 }
 function ovca(x,y,z){const g=new T.Group(),b=new T.MeshStandardMaterial({color:"#fffaf0",roughness:1}),c=new T.MeshStandardMaterial({color:"#3b2a24"}),a=(m,r,px,py,pz)=>{const o=new T.Mesh(gu,m);o.userData.kes=1;o.scale.setScalar(r);o.position.set(px,py,pz);o.castShadow=true;g.add(o)};
@@ -180,7 +195,7 @@ function zetony(z,na){                                 // z: [{i,c,n,p}]
   const sk={};for(const a of z){let o=zet.get(a.i);if(!o){o={g:new T.Group(),t:Ludia.nova(a.c),p:a.p,novy:1,c:a.c};o.t.userData.hore=-.3;o.m=menovka(a.n,Ludia.farba(a.c));o.m.position.y=2.3;o.g.add(o.t,o.m);scena.add(o.g);zet.set(a.i,o)}(sk[a.p]??=[]).push([o,a])}
   for(const k in sk){const q=sk[k],n=q.length,m=cesta[k],r=n===1?0:n<4?.42:.6,vel=n===1?1:n<4?.8:n<9?.6:.46;
     q.forEach(([o,a],j)=>{const u=j/n*Math.PI*2+Math.PI*.75,rr=n>8&&j%2?r*.45:r,c=m.clone().add(new T.Vector3(Math.cos(u)*rr,.05,Math.sin(u)*rr));
-      const skok=o.p!==a.p;o.p=a.p;if(o.novy||klud){o.g.position.copy(c);o.novy=0;o.an=null}else if(skok||o.g.position.distanceTo(c)>.05)o.an={od:o.g.position.clone(),do:c,t:0,d:skok?.32:.25,v:skok?1.1:.15,pol:skok?+k:-1};
+      const skok=o.p!==a.p;o.p=a.p;if(o.novy||klud){o.g.position.copy(c);o.novy=0;o.an=null}else if(skok||o.g.position.distanceTo(c)>.05)o.an={od:o.g.position.clone(),do:c,t:0,d:!skok?.25:o.g.position.distanceTo(c)>6?.9:.32,v:!skok?.15:o.g.position.distanceTo(c)>6?4:1.1,pol:skok?+k:-1};
       o.vel=vel;o.por=n>1?j:0;if(skok){naKoho(a.i);if(!celok){ciel.copy(c);volne=0}}})}
   if(!volne&&!celok)zaostri()}
 let nal={},koho="";const naKoho=i=>{koho=i};
@@ -191,7 +206,7 @@ const kg=new T.PlaneGeometry(.2,.28),pg=new T.SphereGeometry(.12,6,5);
 function vybuch(p,fs,n,sila=1){if(klud)return;for(let i=0;i<n;i++){const m=new T.Mesh(kg,new T.MeshBasicMaterial({color:fs[i%fs.length],side:T.DoubleSide,transparent:true}));m.position.copy(p);const a=Math.random()*6.3,r=(1+Math.random()*2.2)*sila;scena.add(m);castice.push({m,v:new T.Vector3(Math.cos(a)*r,(4+Math.random()*4)*sila,Math.sin(a)*r),r:Math.random()*9,z:1.7})}}
 function prach(p){if(klud)return;for(let i=0;i<7;i++){const m=new T.Mesh(pg,new T.MeshBasicMaterial({color:"#fff6df",transparent:true}));m.position.copy(p);const a=i/7*6.3;scena.add(m);castice.push({m,v:new T.Vector3(Math.cos(a)*1.7,.9,Math.sin(a)*1.7),r:0,z:.45,p:1})}}
 const ZLTE=["#ffc928","#ff5d7d","#43b9ea","#7cc243","#fffdf8"],TMAVE=["#5b3a2a","#8a6a55","#e0304f"];
-function udalost(i,k,bl){const o=zet.get(i);if(!o)return;const p=cesta[o.p].clone();p.y+=.6;const zle=!bl&&["back","skip","half"].includes(k);vybuch(p,zle?TMAVE:ZLTE,k==="fin"?90:zle?26:46,k==="fin"?1.2:.9);const d=dlazby[o.p];if(d)d.userData.dr=1;if(zle)otras=.4;o.nal=[bl?"radost":{back:"beda",skip:"spi",half:"smutok",duel:"mava",fin:"tanec"}[k]||"radost",naposledy/1000+2.6]}
+function udalost(i,k,bl){const o=zet.get(i);if(!o)return;const p=cesta[o.p].clone();p.y+=.6;const zle=!bl&&["back","skip","half","med","vln","lad"].includes(k);vybuch(p,zle?TMAVE:ZLTE,k==="fin"?90:zle?26:46,k==="fin"?1.2:.9);const d=dlazby[o.p];if(d)d.userData.dr=1;if(zle)otras=.4;o.nal=[bl?"radost":{back:"beda",skip:"spi",half:"smutok",duel:"mava",fin:"tanec",med:"beda",vln:"beda",lad:"beda",dier:"beda"}[k]||"radost",naposledy/1000+2.6]}
 let otras=0,oslava=0;
 
 /* ---------- kamera a slučka ---------- */
@@ -243,10 +258,10 @@ function start(el,spat){
   cb=spat;platno=el;try{R=new T.WebGLRenderer({canvas:el,antialias:true,powerPreference:"high-performance"})}catch{return false}
   R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.98;
   scena=new T.Scene();scena.background=C("#9bdcf5");scena.fog=new T.Fog("#b5e6f7",44,105);kam=new T.PerspectiveCamera(30,1,1,220);
-  scena.add(new T.HemisphereLight("#eaf7ff","#d9bd8a",1.7));svetlo=new T.DirectionalLight("#ffe9c2",3.3);svetlo.castShadow=true;svetlo.shadow.mapSize.set(2048,2048);Object.assign(svetlo.shadow.camera,{near:1,far:60});svetlo.shadow.bias=-.0006;svetlo.shadow.normalBias=.035;svetlo.shadow.radius=3;scena.add(svetlo,svetlo.target);
+  hemi=new T.HemisphereLight("#eaf7ff","#d9bd8a",1.7);scena.add(hemi);svetlo=new T.DirectionalLight("#ffe9c2",3.3);svetlo.castShadow=true;svetlo.shadow.mapSize.set(2048,2048);Object.assign(svetlo.shadow.camera,{near:1,far:60});svetlo.shadow.bias=-.0006;svetlo.shadow.normalBias=.035;svetlo.shadow.radius=3;scena.add(svetlo,svetlo.target);
   new ResizeObserver(rozmer).observe(el);rozmer();ovladanie();bezi=true;requestAnimationFrame(krok);return true}
 return{start,zetony,udalost,cesta:()=>cesta,
-  svet(n,m){postav(n,m);for(const o of zet.values())scena.remove(o.g);zet.clear();koho="";volne=0;zaostri();if(!uvod)stred.copy(cesta[0])},
+  svet(n,m,d){postav(n,m,d);for(const o of zet.values())scena.remove(o.g);zet.clear();koho="";volne=0;zaostri();if(!uvod)stred.copy(cesta[0])},
   rezim(u){if(uvod!==u){uvod=u;if(!u){ciel.copy(cesta[0])}}},
   sleduj(i){koho=i;if(!celok&&!volne)zaostri()},
   nalady(n){nal=n;for(const o of zet.values())o.stoji=0},

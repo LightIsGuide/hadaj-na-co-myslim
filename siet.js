@@ -56,5 +56,5 @@ async function qr(text){
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
   return `<svg viewBox="-1 -1 ${n+2} ${n+2}" role="img" aria-label="QR kód na pripojenie"><path d="${d}" fill="#000" shape-rendering="crispEdges"/></svg>`;
 }
-return{spoj,qr,vClaude};
+return{spoj,qr,vClaude,skript};
 })();

@@ -109,6 +109,10 @@ label{display:grid;gap:5px}
 .dlzka button{--e:0px;font-size:18px;padding:10px 4px 6px;background:var(--hlboka);color:var(--biela);box-shadow:none}
 .dlzka button[aria-pressed=true]{background:var(--slnko);color:#4a2f00}
 .dlzka small{display:block;font-size:15px;font-weight:600}
+.sken{display:flex;align-items:center;justify-content:center;gap:10px}.sken svg{width:32px;height:32px;margin-top:-4px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+.hladacik{position:relative;border-radius:30px;overflow:hidden;background:var(--noc);aspect-ratio:1;box-shadow:0 0 0 5px #fff}
+.hladacik video{width:100%;height:100%;object-fit:cover;display:block}
+.hladacik::after{content:"";position:absolute;inset:17%;border:6px solid var(--slnko);border-radius:26px}
 .kod{display:flex;gap:16px;align-items:center;background:var(--biela);color:var(--noc);border-radius:26px;padding:14px}
 .kod svg{flex:none;width:136px;height:136px}
 .kod span{font-size:17px;line-height:1.2;display:block}
