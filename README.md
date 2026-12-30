@@ -8,6 +8,6 @@ Slovenská spoločenská hra pre rodinu a priateľov. Hrá sa v prehliadači na 
 - `jsqr.js`: čítanie QR kódu z kamery (jsQR 1.4.0, licencia Apache-2.0)
 - `svety.js`: mapy More s ostrovmi, Vesmír a Vianočná krajina
 - `mapa3d.js`: 3D mapa, panáčikovia a kamera (three.js 0.160.0 v `three.min.js`, licencia MIT)
-- `postavy.js` a `ludia.js`: 12 animovaných postáv (modely s kosťami a ich pohyby), `postavy.webp`: ich portréty, `cele.webp`: celé postavy
+- `postavy.js` a `ludia.js`: 32 animovaných postáv (kostra, zoznam a pohyby), `postavy/`: model každej postavy zvlášť, sťahuje sa až keď je v hre, `postavy.webp`: ich portréty, `cele.webp`: celé postavy
 - `kresby.js`: ikony a kreslená mapa pre zariadenia bez 3D
 - `app.js`, `styl.css`: obrazovky a vzhľad

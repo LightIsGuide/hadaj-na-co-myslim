@@ -20,7 +20,7 @@ p{max-width:60ch}
 #panel{max-height:68dvh;overflow:auto;border-radius:inherit;padding:24px 18px max(22px,env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start;scrollbar-width:none}
 #panel>*{width:100%;max-width:520px;margin-inline:auto}
 /* postava, ktorá je na rade, stojí na okraji panela */
-#hrdina{position:absolute;left:4px;top:-104px;width:152px;height:190px;background:url(cele.webp) 0 0/1200% 400% no-repeat;filter:drop-shadow(0 6px 7px #0b2a5a66);pointer-events:none;transition:opacity .2s,translate .3s;z-index:1}
+#hrdina{position:absolute;left:4px;top:-104px;width:152px;height:190px;background:url(cele.webp) 0 0/800% 400% no-repeat;filter:drop-shadow(0 6px 7px #0b2a5a66);pointer-events:none;transition:opacity .2s,translate .3s;z-index:1}
 .dole #hrdina{opacity:0;translate:0 -40px}
 .sh #panel>h2:first-of-type{width:calc(100% - 118px);margin-right:0;min-height:66px;display:grid;align-content:center}
 /* názov hry */
@@ -100,10 +100,11 @@ label{display:grid;gap:5px}
 .hraci .fig{width:44px;align-self:end}
 .hraci small{display:block;font-size:15px;line-height:1.1;color:#48607f}
 .hraci button{min-height:44px;width:44px;padding:4px 0 0;margin:0 -8px 0 0;background:#e6eef7;color:var(--noc);box-shadow:none;border-radius:14px;font-size:26px}
-.figury{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;scrollbar-width:none}
-.figury button{--e:0px;flex:none;width:70px;height:88px;padding:5px 5px 0;background:var(--hlboka);box-shadow:none;border-radius:20px;overflow:hidden}
-.figury button[aria-pressed=true]{background:var(--slnko);box-shadow:0 0 0 4px #fff}
-.figury .fig{width:100%}
+.figury{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:start;gap:8px;overflow-x:auto;padding:4px 4px 8px;scrollbar-width:none}
+.figury button{--e:0px;width:94px;min-height:0;padding:5px 3px 4px;background:var(--hlboka);color:#fff;box-shadow:none;border-radius:20px;overflow:hidden;display:block}
+.figury button[aria-pressed=true]{background:var(--slnko);color:var(--noc);box-shadow:0 0 0 4px #fff}
+.figury .fig{width:64px;margin:0 auto}
+.figury small{display:block;font-size:13px;font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;padding-top:3px}
 .dlzka{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .dlzka button{--e:0px;font-size:18px;padding:10px 4px 6px;background:var(--hlboka);color:var(--biela);box-shadow:none}
 .dlzka button[aria-pressed=true]{background:var(--slnko);color:#4a2f00}
@@ -130,7 +131,7 @@ label{display:grid;gap:5px}
 .leg svg{width:50px;height:50px}
 #hlaska{position:fixed;left:50%;top:72px;translate:-50% 0;z-index:10;background:var(--noc);color:#fff;border-radius:18px;padding:12px 18px 9px;width:max-content;max-width:88vw;line-height:1.2;opacity:0;pointer-events:none;transition:opacity .2s}
 #hlaska.on{opacity:1}
-.fig{display:block;aspect-ratio:4/5;background:url(postavy.webp) 0 0/1200% 400% no-repeat}
+.fig{display:block;aspect-ratio:4/5;background:url(postavy.webp) 0 0/800% 400% no-repeat}
 .zeton .skok{animation:skok .28s}
 @keyframes skok{50%{transform:translateY(-14px)}}
 @keyframes pop{from{opacity:0;transform:scale(.9)}}

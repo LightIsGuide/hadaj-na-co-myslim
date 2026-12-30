@@ -115,7 +115,7 @@ function vykonaj(s,x,dev,host){
   case"join":{
     if(typeof x.p!=="string"||!x.p||x.p.length>12||p||s.pl.length>=200)return false;
     const n=String(x.n||"").trim().slice(0,14)||"Hráč";
-    let c=Number.isInteger(x.c)&&x.c>=0&&x.c<48?x.c:0; for(let k=0;k<48&&s.pl.some(o=>o.c===c);k++)c=(c+1)%48;
+    let c=Number.isInteger(x.c)&&x.c>=0&&x.c<32?x.c:0; for(let k=0;k<32&&s.pl.some(o=>o.c===c);k++)c=(c+1)%32;
     s.pl.push({i:x.p,n,c,d:dev,p:hra&&s.pl.length?Math.min(...s.pl.map(o=>o.p)):0,x2:0,sh:0,sk:0,ht:0});break}
   case"leave":{
     if(!p||!smie(x.p))return false;

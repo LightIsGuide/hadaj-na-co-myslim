@@ -65,7 +65,7 @@ const odkaz=()=>(Siet.vClaude()?ADRESA_CLAUDE:location.href.split("#")[0])+"#hra
 function zalozit(viac){
   g=Hra.nova(20);g.uw=sklad.daj("slova")||{};rola="host";kod=viac?noviKod():"";pripojeni=[];ekran="hra";s=Hra.von(g);uloz();zverejni();if(viac)otvorSiet();
 }
-function pokracuj(){const u=sklad.daj("hra");g=u.g;kod=u.kod;rola="host";ekran="hra";zverejni();if(kod)otvorSiet()}
+function pokracuj(){const u=sklad.daj("hra");g=u.g;for(const p of g.pl)p.c%=PANACI;kod=u.kod;rola="host";ekran="hra";zverejni();if(kod)otvorSiet()}
 async function pripoj(k){
   kod=k.toUpperCase();rola="hrac";ekran="hra";s=null;sietStav="caka";spojene=false;kresli();
   try{siet=await Siet.spoj("hrac",kod,dev,{stav(n){sietStav="ide";prijmi(n)},spojenie(b){if(b!==spojene){spojene=b;kresli()}},niet(){if(!s){sietStav="niet";kresli()}}});
@@ -141,8 +141,10 @@ const smieSpat=()=>!!s?.sp&&(rola==="host"||s.sp.d===dev);
 const vrat=()=>smieSpat()?`<button class="tich vrat" data-a="spat">${$("#spat svg").outerHTML}Krok späť</button>`:"";
 const vyber=(a,z)=>`<div class="vyber${z.length>8?" vela":""}">${z.map(p=>`<button data-a="${a}" data-v="${p.i}">${fig(p.c)}<span>${esc(p.n)}</span></button>`).join("")}</div>`;
 const caka=(i,t)=>`<div class="udalost">${fig(P(i).c)}<p>${t}</p></div>`;
-const figury=()=>{const ob=s?s.pl.map(p=>p.c):[];if(ob.includes(cHrac))cHrac=Array.from({length:48},(_,i)=>i).find(i=>!ob.includes(i))??0;
-  return `<div class="figury" id="figury">${Array.from({length:48},(_,i)=>i).filter(i=>!ob.includes(i)).map(i=>`<button data-a="figura" data-v="${i}" aria-pressed="${i===cHrac}" aria-label="Panáčik ${i+1}">${fig(i)}</button>`).join("")}</div>`};
+const PANACI=32,postava=i=>POSTAVY.p[i%PANACI].m;
+const figury=()=>{const ob=s?s.pl.map(p=>p.c):[],vs=Array.from({length:PANACI},(_,i)=>i),z=vs.filter(i=>!ob.includes(i)),vol=z.length?z:vs;
+  if(!vol.includes(cHrac))cHrac=vol.find(i=>i>cHrac)??vol[0];
+  return `<div class="figury" id="figury">${vol.map(i=>`<button type="button" data-a="figura" data-v="${i}" aria-pressed="${i===cHrac}" aria-label="${postava(i)}">${fig(i)}<small>${postava(i)}</small></button>`).join("")}</div>`};
 const pridaj=t=>`<form id="fpridaj" class="stlpec"><label>${t}<input id="meno" maxlength="14" autocomplete="off" placeholder="Napríklad Babka"></label>${figury()}<button>${rola==="host"?"Pridať hráča":"Vstúpiť do hry"}</button></form>`;
 
 const IKQR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8.500 8.500h2v2h-2zM13.500 8.500h2v2h-2zM8.500 13.500h2v2h-2zM13.500 13.500h2v2"/></svg>`;
@@ -253,7 +255,7 @@ function kresli(){
   }
   $("#spat").hidden=!(ekran==="hra"&&smieSpat()&&s.ph!=="res"&&s.ph!=="lobby");
   // hráč na rade stojí veľký na okraji panela
-  const v=M3&&s&&ekran==="hra"&&!(rola==="hrac"&&!moji().length)?{tema:s.who,slovo:moj(s.who)?s.who:"",fin0:s.fin?.p,win:s.win}[s.ph]:"",hr=$("#hrdina");hr.hidden=!v;$("#spodok").classList.toggle("sh",!!v);if(v){const c=P(v).c;hr.style.backgroundPosition=`${(c%12)/11*100}% ${Math.floor(c/12)%4/3*100}%`}posunute();
+  const v=M3&&s&&ekran==="hra"&&!(rola==="hrac"&&!moji().length)?{tema:s.who,slovo:moj(s.who)?s.who:"",fin0:s.fin?.p,win:s.win}[s.ph]:"",hr=$("#hrdina");hr.hidden=!v;$("#spodok").classList.toggle("sh",!!v);if(v){const c=P(v).c;hr.style.backgroundPosition=`${(c%8)/7*100}% ${Math.floor(c/8)%4/3*100}%`}posunute();
   mapa();
   const k=$("#konf"),win=s?.ph==="win";if(k&&win&&!k.innerHTML)k.innerHTML=Array.from({length:34},(_,i)=>`<g transform="translate(${(i*73)%400} 0)"><rect class="kvapka" style="animation-delay:${-(i%13)*.21}s" width="8" height="12" rx="2" fill="${FARBY[i%8]}"/></g>`).join("");else if(k&&!win)k.innerHTML="";
   hodiny();
@@ -284,7 +286,7 @@ function menu(){
   ${rola?tl("koniec",potvrd==="koniec"?"Naozaj odísť z hry?":"Odísť z hry","zle"):""}</div>`;
 }
 const vstup=()=>{const n=$("#meno").value.trim();if(!n){hlas("Najprv napíš meno.");$("#meno").focus();return}
-  urob({t:"join",p:nid(),n,c:cHrac});$("#meno").value="";cHrac=(cHrac+1)%48;bolo="";if(rola==="host")kresli()};
+  urob({t:"join",p:nid(),n,c:cHrac});$("#meno").value="";cHrac=(cHrac+1)%PANACI;bolo="";if(rola==="host")kresli()};
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.id;
   if(f==="fpridaj")vstup();
   if(f==="fkod"){const k=$("#kod").value.trim();/^[a-z]{4}$/i.test(k)?pripoj(k):hlas("Kód má štyri písmená.")}
@@ -296,7 +298,7 @@ document.addEventListener("click",e=>{
   const ak={
     jeden:()=>zalozit(false),viac:()=>zalozit(true),pokracuj,domov,menu,siet:otvorSiet,
     kod(){siet?.koniec();siet=null;rola="";s=null;ekran="kod";kresli()},
-    figura(){cHrac=+v;kresli()},len:()=>urob({t:"len",v:+v}),start:()=>urob({t:"start"}),
+    figura(){cHrac=+v;if(M3)Ludia.stiahni(cHrac);kresli()},len:()=>urob({t:"len",v:+v}),start:()=>urob({t:"start"}),
     von(){if(!okno.hidden&&potvrd!==v){potvrd=v;hlas("Ťukni ešte raz a hráč odíde z hry.");return}potvrd="";urob({t:"leave",p:v});okno.hidden=true},
     tema:()=>urob({t:"tema",v:+v}),slovo:()=>urob({t:"slovo",v}),vlastne(){vlastne=v==="1"?s.kolo:false;kresli()},
     odkry(){odkryte="slovo"+s.kolo;kresli()},odkryfin(){odkryte="fin"+s.kolo;kresli()},
