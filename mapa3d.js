@@ -192,7 +192,7 @@ function menovka(t,f){const c=document.createElement("canvas"),x=c.getContext("2
   const k=new T.CanvasTexture(c);k.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:k,depthTest:false,transparent:true}));s.scale.set(2.8,.62,1);s.renderOrder=5;return s}
 function zetony(z,na){                                 // z: [{i,c,n,p}]
   aktiv=na;const su=new Set(z.map(a=>a.i));for(const[i,o]of zet)if(!su.has(i)){scena.remove(o.g);zet.delete(i)}
-  const sk={};for(const a of z){let o=zet.get(a.i);if(!o){o={g:new T.Group(),t:Ludia.nova(a.c),p:a.p,novy:1,c:a.c};o.t.userData.hore=-.3;o.m=menovka(a.n,Ludia.farba(a.c));o.m.position.y=2.3;o.g.add(o.t,o.m);scena.add(o.g);zet.set(a.i,o)}(sk[a.p]??=[]).push([o,a])}
+  const sk={};for(const a of z){let o=zet.get(a.i);if(!o){o={g:new T.Group(),t:Ludia.nova(a.c),p:a.p,novy:1,c:a.c};o.t.userData.hore=-.3;o.m=menovka(a.n,Ludia.farba(a.c));o.m.position.y=2.3;o.g.add(o.t,o.m);scena.add(o.g);zet.set(a.i,o)}Ludia.ozdob(o.t,a.o||0);(sk[a.p]??=[]).push([o,a])}
   for(const k in sk){const q=sk[k],n=q.length,m=cesta[k],r=n===1?0:n<4?.42:.6,vel=n===1?1:n<4?.8:n<9?.6:.46;
     q.forEach(([o,a],j)=>{const u=j/n*Math.PI*2+Math.PI*.75,rr=n>8&&j%2?r*.45:r,c=m.clone().add(new T.Vector3(Math.cos(u)*rr,.05,Math.sin(u)*rr));
       const skok=o.p!==a.p;o.p=a.p;if(o.novy||klud){o.g.position.copy(c);o.novy=0;o.an=null}else if(skok||o.g.position.distanceTo(c)>.05)o.an={od:o.g.position.clone(),do:c,t:0,d:!skok?.25:o.g.position.distanceTo(c)>6?.9:.32,v:!skok?.15:o.g.position.distanceTo(c)>6?4:1.1,pol:skok?+k:-1};

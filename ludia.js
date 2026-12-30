@@ -33,7 +33,24 @@ function nova(c){
   POSTAVY.k.forEach(([n,r,p],i)=>{const b=new T.Bone();if(r>=0){b.position.set(p[0]-abs[r][0],p[1]-abs[r][1],p[2]-abs[r][2]);zoz[r].add(b)}else b.position.set(...p);zoz.push(b);k[n]=b});
   m.add(zoz[0]);m.bind(new T.Skeleton(zoz));m.castShadow=m.receiveShadow=true;m.userData.kes=1;m.frustumCulled=false;
   const o=new T.Group();o.add(m);m.scale.setScalar(POSTAVY.p[c].v*1.3);m.visible=false;stiahni(c,()=>{m.geometry=geom(c);m.visible=true});
-  o.userData={k,f:Math.random()*20,zmz:2+Math.random()*3,panva:k.panva.position.y,poza:{},smer:0};return o}
+  o.userData={c,k,f:Math.random()*20,zmz:2+Math.random()*3,panva:k.panva.position.y,poza:{},smer:0};return o}
+/* Odmeny za výhry: 1 zlatý klobúk, 2 aj plášť, 3 plášť a koruna. Veľkosť sa berie z modelu postavy. */
+let zlato,plast;
+function miera(c){const d=sur.get(c),h=POSTAVY.k.findIndex(x=>x[0]==="hlava"),q=POSTAVY.k.findIndex(x=>x[0]==="hrud");let vrch=-9,sir=0,zad=0,ram=0,y0=9;
+  for(let j=0;j<d.n;j++){const x=d.poz[j*3],y=d.poz[j*3+1],z=d.poz[j*3+2],b=d.si[j*4],w=d.sw[j*4];if(w<.6)continue;if(b===h){vrch=Math.max(vrch,y)}else if(b===q){zad=Math.min(zad,z);ram=Math.max(ram,Math.abs(x))}y0=Math.min(y0,y)}
+  let zs=0,n=0;for(let j=0;j<d.n;j++)if(d.si[j*4]===h&&d.poz[j*3+1]>vrch-.13){sir=Math.max(sir,Math.abs(d.poz[j*3]));zs+=d.poz[j*3+2];n++}
+  return{vrch,sir:Math.min(.34,Math.max(.16,sir)),z:zs/n,zad,ram,y0}}
+function ozdob(o,u){
+  if(o.userData.oz===u)return;o.userData.oz=u;for(const m of o.userData.ozd||[])m.parent?.remove(m);o.userData.ozd=[];if(!u)return;const c=o.userData.c;
+  stiahni(c,()=>{if(o.userData.oz!==u||o.userData.ozd.length)return;const m=miera(c),abs=n=>POSTAVY.k.find(x=>x[0]===n)[2],
+    k=o.userData.k,pridaj=(kost,g,mt,x,y,z,rx=0)=>{const a=abs(kost),q=new T.Mesh(g,mt);q.castShadow=true;q.position.set(x-a[0],y-a[1],z-a[2]);q.rotation.x=rx;k[kost].add(q);o.userData.ozd.push(q);return q};
+    zlato??=new T.MeshStandardMaterial({color:"#ffc21a",roughness:.28,metalness:.35,emissive:"#a86a00",emissiveIntensity:.35,side:T.DoubleSide});plast??=new T.MeshStandardMaterial({color:"#c8203f",roughness:.7,side:T.DoubleSide});
+    const r=m.sir*.95;
+    if(u<3){pridaj("hlava",new T.CylinderGeometry(r*1.75,r*1.75,.03,24),zlato,0,m.vrch-.05,m.z);pridaj("hlava",new T.CylinderGeometry(r*1.08,r,.3,22),zlato,0,m.vrch+.1,m.z);const p=new T.MeshStandardMaterial({color:"#c8203f"});pridaj("hlava",new T.CylinderGeometry(r*1.05,r*1.05,.07,22),p,0,m.vrch+0,m.z)}
+    else{const g=new T.CylinderGeometry(r*1.3,r*1.1,.24,30,1,true),q=g.attributes.position;for(let i=0;i<q.count;i++)if(q.getY(i)>0&&i%31%5<5)q.setY(i,.05+.13*Math.abs((i%31/5%1)*2-1));g.computeVertexNormals();pridaj("hlava",g,zlato,0,m.vrch+.05,m.z);
+      const f=["#e0304f","#2f86e0","#2fb35a"];for(let i=0;i<6;i++){const a=i/6*6.283,b=pridaj("hlava",new T.SphereGeometry(.035,8,6),new T.MeshStandardMaterial({color:f[i%3],roughness:.3}),Math.sin(a)*r*1.24,m.vrch+0,m.z+Math.cos(a)*r*1.24)}}
+    if(u>1){const v=.78,w=Math.max(.3,Math.min(.42,m.ram+.1)),g=new T.PlaneGeometry(1,v,10,8),q=g.attributes.position,y1=abs("hrud")[1]+.2;for(let i=0;i<q.count;i++){const x=q.getX(i)*2,t=.5-q.getY(i)/v;q.setXYZ(i,x*(w+t*.3),-t*v,(x*x)*.1-t*.24+Math.sin(x*7)*.025*t)}g.computeVertexNormals();pridaj("hrud",g,plast,0,y1,m.zad-.03)}
+  })}
 /* Každý pohyb vracia cieľové natočenia kostí; prechody medzi nimi sú plynulé. */
 const S=Math.sin,C=Math.cos,pi=Math.PI;
 const POHYB={
@@ -53,5 +70,5 @@ function hyb(o,co,t,dt,rych=11){
   for(const n of MENA)for(const a of OSI){const id=n+(n==="hlava"||n==="hrud"||n==="panva"?a.toUpperCase():a),v=(c[id]||0)+(id==="hlavaX"?u.hore||0:0),s=z[id]||0,r=s+(v-s)*q;z[id]=r;u.k[n].rotation[a]=r}
   z.y=(z.y||0)+((c.y||0)-(z.y||0))*q;u.k.panva.position.y=u.panva+z.y;
   u.zmz-=dt;if(u.zmz<-.13)u.zmz=1.8+Math.random()*3.5;const m=u.zmz<0?.08:c.oci||1;u.k.oci.scale.y+=(m-u.k.oci.scale.y)*Math.min(1,dt*32)}
-return{nova,hyb,farba,stiahni,prijmi,POCET,vyska:c=>POSTAVY.p[c%POCET].h,meno:c=>POSTAVY.p[c%POCET].m}
+return{nova,ozdob,hyb,farba,stiahni,prijmi,POCET,vyska:c=>POSTAVY.p[c%POCET].h,meno:c=>POSTAVY.p[c%POCET].m}
 })();

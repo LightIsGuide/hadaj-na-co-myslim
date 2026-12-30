@@ -106,6 +106,14 @@ label{display:grid;gap:5px}
 .figury button[aria-pressed=true]{background:var(--slnko);color:var(--noc);box-shadow:0 0 0 4px #fff}
 .figury .fig{width:64px;margin:0 auto}
 .figury small{display:block;font-size:13px;font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;padding-top:3px}
+.mapy{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mapy button{--e:0px;box-shadow:none;background:var(--hlboka);color:#fff;font-size:18px;padding:5px 5px 4px;border-radius:20px}
+.mapy i{display:block;aspect-ratio:8/5;border-radius:15px;background:url(mapy.webp) 0 0/400% 100%;margin-bottom:5px}
+.mapy button[aria-pressed=true]{background:var(--slnko);color:#4a2f00}
+.znami{display:flex;flex-wrap:wrap;gap:8px}.znami button{--e:0px;box-shadow:none;background:var(--hlboka);color:#fff;font-size:17px;min-height:46px;padding:0 14px 0 5px;border-radius:16px;display:flex;align-items:center;gap:6px;overflow:hidden}.znami .fig{width:36px;align-self:end}
+.slava li{grid-template-columns:26px 48px minmax(0,1fr);line-height:1.1}.slava li>b{font-size:24px;text-align:center}.slava .fig{width:48px}.slava .m1{background:var(--slnko)}.slava .m2{background:#dfe7f1}.slava .m3{background:#f3c9a0}.slava small{color:inherit}
+.dva li>b{font-size:26px;padding-right:4px}
+.kroky{display:grid;gap:12px;margin:0;padding:0 0 0 26px;font-size:20px}.kroky b{overflow-wrap:anywhere}
 .dlzka{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .dlzka button{--e:0px;font-size:18px;padding:10px 4px 6px;background:var(--hlboka);color:var(--biela);box-shadow:none}
 .dlzka button[aria-pressed=true]{background:var(--slnko);color:#4a2f00}
@@ -151,6 +159,9 @@ label{display:grid;gap:5px}
  #hrdina{display:none}.sh #panel>h2:first-of-type{width:100%;margin-right:auto}
  #menu{right:52px}#prehlad{right:52px;bottom:16px}#lista{right:90px}
 }
+/* televízor: veľké písmo, bez tlačidiel */
+@media(min-width:820px){.tv#app{grid-template-columns:minmax(0,1fr) min(38vw,720px)}.tv #lista{zoom:1.35}.tv #menu,.tv #prehlad{display:none}.tv .kod{flex-direction:column;text-align:center}.tv .kod svg{width:260px;height:260px}.tv .kod b{font-size:76px}}
+@media(min-width:1200px){.tv #panel{zoom:1.3}}@media(min-width:1700px){.tv #panel{zoom:1.6}.tv #hodiny{zoom:1.5}.tv#spodok.ma #panel,.tv #spodok.ma #panel{padding-top:130px}}@media(min-width:2500px){.tv #panel,.tv #lista{zoom:2.200}}
 @media(max-width:350px){.kod{gap:11px;padding:12px}.kod svg{width:112px;height:112px}.kod b{font-size:36px}.kod span{font-size:15px}.sken{font-size:18px}}
 @media(max-height:640px) and (max-width:819px){.viem{min-height:76px;font-size:34px}#panel{max-height:72dvh;gap:10px;padding-top:18px}h2{font-size:26px}#hrdina{display:none}.sh #panel>h2:first-of-type{width:100%;margin-right:auto;min-height:0}#spodok.ma #panel{padding-top:38px}#hodiny{width:84px;height:84px;top:-50px}#hodiny b{width:68px;height:68px;font-size:27px}.tema{min-height:64px}#titul{padding-top:20px}#titul h1{font-size:54px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

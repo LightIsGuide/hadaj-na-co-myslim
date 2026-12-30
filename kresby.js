@@ -14,8 +14,27 @@ const POLE={
  skip:["Zaspal si","Vynecháš svoj najbližší ťah pri výbere témy.","#d3204b"],
  half:["Rozbité hodinky","Pri tvojom najbližšom slove majú ostatní len polovicu času.","#d3204b"],
  duel:["Súboj","Kto skôr poskladá prehádzané slovo? Ak vyhráš, vymeníš si miesto s hráčom pred tebou.","#1272dd"],
- fin:["Vrchol","Uhádni finálové slovo a vyhráš.","#ffffff"]};
+ lan:["Lanovka","Vyvezie ťa o 3 políčka dopredu.","#ffc61a"],
+ med:["Medveď","Utekáš pred ním 3 políčka späť.","#d3204b"],
+ del:["Delfín","Odvezie ťa o 3 políčka dopredu.","#ffc61a"],
+ vln:["Veľká vlna","Odnesie ťa o 1 až 4 políčka späť.","#d3204b"],
+ dier:["Čierna diera","Prenesie ťa na náhodné políčko v okolí.","#7a3fd0"],
+ ufo:["UFO","Vymení ti miesto s náhodným hráčom.","#7a3fd0"],
+ dar:["Darček","Ukrýva dvojité body, štít alebo ťah navyše.","#ffc61a"],
+ lad:["Ľad","Pošmykneš sa o 1 až 3 políčka dopredu alebo späť.","#d3204b"],
+ fin:["Cieľ","Uhádni finálové slovo a vyhráš.","#ffffff"]};
+// Mapy na výber a názvy, ktoré sú na každej iné
+const MAPY={tatry:["Tatry",{}],more:["More",{back:["Odliv","Stiahne ťa o 2 políčka späť.","#d3204b"]}],vesmir:["Vesmír",{back:["Porucha rakety","Vráť sa o 2 políčka.","#d3204b"]}],vianoce:["Vianoce",{back:["Závej","Vráť sa o 2 políčka.","#d3204b"]}]};
+const popis=(k,sv)=>MAPY[sv]?.[1][k]||POLE[k];
 const IKONA={
+ lan:`<path d="M-9-6 9-9M0-7.500V-3M-7-3H7V6H-7ZM0-3V6"/>`,
+ med:`<path d="M-5 3Q0-4 5 3 6 8 0 7-6 8-5 3ZM-8-2V-3M-3-7V-8M3-7V-8M8-2V-3"/>`,
+ del:`<path d="M-9 3Q-5-7 4-5L9-5Q8 1 2 4-3 6-8 9L-6 4ZM-1-6 0-9 4-5"/>`,
+ vln:`<path d="M-9 4Q-6 0-3 4 0 8 3 4 6 0 9 4M-9-4Q-6-8-3-4 0 0 3-4 6-8 9-4"/>`,
+ dier:`<path d="M0 0Q3-2 3 1 1 5-3 3-7-1-3-5 3-8 7-3 9 4 3 8-3 10-7 6"/>`,
+ ufo:`<path d="M-9 2Q0-3 9 2 0 7-9 2ZM-4-1Q-4-7 0-7 4-7 4-1M-4 8V9M4 8V9"/>`,
+ lad:`<path d="M0-9V9M-8-4.500 8 4.500M-8 4.500 8-4.500M-3-8 0-5 3-8M-3 8 0 5 3 8"/>`,
+ dar:`<path d="M-8-3H8V8H-8ZM0-3V8M0-3Q-7-4-5-8-1-9 0-3 1-9 5-8 7-4 0-3"/>`,
  fwd:`<path d="M-7 1 0-6l7 7M-7 8l7-7 7 7"/>`,
  x2:`<text y="6" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="17" stroke="none" fill="${TMA}">×2</text>`,
  shield:`<path d="M0-9 8-6V1Q7 7 0 10-7 7-8 1v-7Z"/>`,

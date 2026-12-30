@@ -10,4 +10,5 @@ Slovenská spoločenská hra pre rodinu a priateľov. Hrá sa v prehliadači na 
 - `mapa3d.js`: 3D mapa, panáčikovia a kamera (three.js 0.160.0 v `three.min.js`, licencia MIT)
 - `postavy.js` a `ludia.js`: 32 animovaných postáv (kostra, zoznam a pohyby), `postavy/`: model každej postavy zvlášť, sťahuje sa až keď je v hre, `postavy.webp`: ich portréty, `cele.webp`: celé postavy
 - `kresby.js`: ikony a kreslená mapa pre zariadenia bez 3D
+- `mapy.webp`: obrázky máp na výber, `manifest.json`, `sw.js` a `ikona-*.png`: hra na ploche telefónu a bez internetu
 - `app.js`, `styl.css`: obrazovky a vzhľad
