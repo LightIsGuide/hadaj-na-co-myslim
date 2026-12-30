@@ -1,9 +1,9 @@
 // Kresby: panáčikovia, ikony políčok a horská mapa
 const FARBY=["#d3204b","#1f63b5","#ffb300","#2f8f3a","#8a3fa0","#f2701d","#12908f","#e86aa6"];
 const TMA="#12325e";
-// Portréty 12 postáv v 4 farbách sú v jednom obrázku postavy.webp (12 stĺpcov, 4 riadky)
-const figInner=c=>`<svg x="0" y="-5" width="40" height="59" viewBox="${(c%12)*40} ${Math.floor(c/12)%4*50} 40 50"><image href="postavy.webp" width="480" height="200"/></svg>`;
-const fig=c=>`<span class="fig" aria-hidden="true" style="background-position:${(c%12)/11*100}% ${Math.floor(c/12)%4/3*100}%"></span>`;
+// Portréty 32 postáv sú v jednom obrázku postavy.webp (8 stĺpcov, 4 riadky)
+const figInner=c=>`<svg x="0" y="-5" width="40" height="59" viewBox="${(c%8)*40} ${Math.floor(c/8)%4*50} 40 50"><image href="postavy.webp" width="320" height="200"/></svg>`;
+const fig=c=>`<span class="fig" aria-hidden="true" style="background-position:${(c%8)/7*100}% ${Math.floor(c/8)%4/3*100}%"></span>`;
 
 const POLE={
  fwd:["Skratka","Posuň sa o 2 políčka dopredu.","#ffc61a"],

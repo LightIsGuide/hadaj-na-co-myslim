@@ -2,30 +2,37 @@
 const Ludia=(()=>{
 if(!window.THREE||typeof POSTAVY==="undefined")return null;
 const T=THREE,POCET=POSTAVY.p.length,kes=new Map(),sur=new Map();
-// 4 farebné varianty hlavného kusa oblečenia pre každú postavu
-const HLAVNE=["#d3204b","#ffb91f","#c8263f","#2f8f3a","#12908f","#1f63b5","#8a3fa0","#1f63b5","#e2502f","#8e2f8f","#2f6b4a","#f2701d"];
-const VAR=[null,["#1f63b5","#e0304f","#2f8f3a","#c8263f","#e2502f","#2f8f3a","#12908f","#d3204b","#1f63b5","#c8263f","#8a3fa0","#8a3fa0"],["#2f8f3a","#2f8f3a","#1f63b5","#1f63b5","#8a3fa0","#c8263f","#f2701d","#2f8f3a","#2f8f3a","#1f63b5","#c8263f","#12908f"],["#8a3fa0","#8a3fa0","#8a3fa0","#f2a01f","#e86aa6","#f2701d","#d3204b","#f2a01f","#8a3fa0","#12908f","#1f63b5","#d3204b"]];
-const farba=c=>(VAR[Math.floor(c/POCET)%4]||HLAVNE)[c%POCET];
-function data(i){                                       // rozbalí sieť postavy
-  if(sur.has(i))return sur.get(i);const p=POSTAVY.p[i],s=atob(p.d),b=new Uint8Array(s.length);for(let j=0;j<s.length;j++)b[j]=s.charCodeAt(j);
+// hlavná farba oblečenia každej postavy, v tejto farbe je aj jej menovka
+const HLAVNE=["#d3204b","#ffb91f","#c8263f","#2f8f3a","#12908f","#1f63b5","#8a3fa0","#1f63b5","#e2502f","#8e2f8f","#2f6b4a","#f2701d",
+ "#a8232f","#f2701d","#4a3fb0","#c8263f","#56b04a","#d3204b","#c8263f","#d42a20","#1a9a95","#2f7f63","#c8263f","#2f6b8f","#8a3fc0","#1fa3b8","#7a3fd0","#1f63b5","#3fae4e","#8a3fa0","#ff3f9a","#e8364f"];
+const farba=c=>HLAVNE[c%POCET];
+/* Sieť postavy sa sťahuje až vtedy, keď ju niekto potrebuje, preto hra nečaká na všetkých 32. */
+const cakaju=new Map();
+function stiahni(i,hotovo){
+  i%=POCET;if(sur.has(i)){hotovo?.();return}let z=cakaju.get(i);if(z){if(hotovo)z.push(hotovo);return}
+  cakaju.set(i,z=hotovo?[hotovo]:[]);let pokus=0;
+  const skus=()=>{const e=document.createElement("script");e.src=`postavy/${i}.js`;e.onload=()=>e.remove();e.onerror=()=>{e.remove();setTimeout(skus,Math.min(15000,800*2**pokus++))};document.head.append(e)};skus()}
+function prijmi(i,d){if(!sur.has(i))rozbal(i,d);const z=cakaju.get(i)||[];cakaju.delete(i);for(const f of z)f()}
+function rozbal(i,d){                                   // rozbalí sieť postavy
+  const p=POSTAVY.p[i],s=atob(d),b=new Uint8Array(s.length);for(let j=0;j<s.length;j++)b[j]=s.charCodeAt(j);
   const n=p.n,B=b.buffer,poz=new Float32Array(n*3),P16=new DataView(B),nor=new Float32Array(n*3),N8=new Int8Array(B,n*6,n*3);let o=n*6;
-  for(let j=0;j<n*3;j++){poz[j]=P16.getInt16(j*2,true)/16000;nor[j]=N8[j]/127}o+=n*3;
+  for(let j=0;j<n*3;j++){poz[j]=P16.getInt16(j*2,true)/14000;nor[j]=N8[j]/127}o+=n*3;
   const f=b.subarray(o,o+=n),ao=b.subarray(o,o+=n),ki=b.subarray(o,o+=n*2),va=b.subarray(o,o+=n),ix=new Uint16Array(p.t*3);for(let j=0;j<ix.length;j++)ix[j]=P16.getUint16(o+j*2,true);
   const si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let j=0;j<n;j++){si[j*4]=ki[j*2];si[j*4+1]=ki[j*2+1];sw[j*4]=va[j]/255;sw[j*4+1]=1-va[j]/255}
-  const r={n,poz,nor,f,ao,ix,si,sw,pal:p.f,vys:p.v,m:p.m};sur.set(i,r);return r}
+  const r={n,poz,nor,f,ao,ix,si,sw,pal:p.f,vys:p.v,m:p.m};sur.set(i,r)}
 const tmavsia=(h,k)=>new T.Color(h).multiplyScalar(k);
 function geom(c){
-  if(kes.has(c))return kes.get(c);const d=data(c%POCET),g=new T.BufferGeometry(),hl=new T.Color(farba(c)),pal=d.pal.map(h=>h==="*"?hl:new T.Color(h)),far=new Float32Array(d.n*3);
+  if(kes.has(c))return kes.get(c);const d=sur.get(c),g=new T.BufferGeometry(),hl=new T.Color(farba(c)),pal=d.pal.map(h=>h==="*"?hl:new T.Color(h)),far=new Float32Array(d.n*3);
   for(let j=0;j<d.n;j++){const q=pal[d.f[j]],a=.42+.58*d.ao[j]/255;far[j*3]=q.r*Math.pow(a,.85);far[j*3+1]=q.g*a;far[j*3+2]=q.b*Math.pow(a,.95)}
   g.setAttribute("position",new T.BufferAttribute(d.poz,3));g.setAttribute("normal",new T.BufferAttribute(d.nor,3));g.setAttribute("color",new T.BufferAttribute(far,3));
   g.setAttribute("skinIndex",new T.BufferAttribute(d.si,4));g.setAttribute("skinWeight",new T.BufferAttribute(d.sw,4));g.setIndex(new T.BufferAttribute(d.ix,1));
   g.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),1.8);kes.set(c,g);return g}
 const mat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.62,sheen:.35,sheenRoughness:.6,sheenColor:new T.Color("#ffe9d0")});
 function nova(c){
-  const g=geom(c),m=new T.SkinnedMesh(g,mat),k={},zoz=[],abs=POSTAVY.k.map(x=>x[2]);
+  c%=POCET;const m=new T.SkinnedMesh(new T.BufferGeometry(),mat),k={},zoz=[],abs=POSTAVY.k.map(x=>x[2]);
   POSTAVY.k.forEach(([n,r,p],i)=>{const b=new T.Bone();if(r>=0){b.position.set(p[0]-abs[r][0],p[1]-abs[r][1],p[2]-abs[r][2]);zoz[r].add(b)}else b.position.set(...p);zoz.push(b);k[n]=b});
   m.add(zoz[0]);m.bind(new T.Skeleton(zoz));m.castShadow=m.receiveShadow=true;m.userData.kes=1;m.frustumCulled=false;
-  const o=new T.Group();o.add(m);const v=data(c%POCET).vys*1.3;m.scale.setScalar(v);
+  const o=new T.Group();o.add(m);m.scale.setScalar(POSTAVY.p[c].v*1.3);m.visible=false;stiahni(c,()=>{m.geometry=geom(c);m.visible=true});
   o.userData={k,f:Math.random()*20,zmz:2+Math.random()*3,panva:k.panva.position.y,poza:{},smer:0};return o}
 /* Každý pohyb vracia cieľové natočenia kostí; prechody medzi nimi sú plynulé. */
 const S=Math.sin,C=Math.cos,pi=Math.PI;
@@ -46,5 +53,5 @@ function hyb(o,co,t,dt,rych=11){
   for(const n of MENA)for(const a of OSI){const id=n+(n==="hlava"||n==="hrud"||n==="panva"?a.toUpperCase():a),v=(c[id]||0)+(id==="hlavaX"?u.hore||0:0),s=z[id]||0,r=s+(v-s)*q;z[id]=r;u.k[n].rotation[a]=r}
   z.y=(z.y||0)+((c.y||0)-(z.y||0))*q;u.k.panva.position.y=u.panva+z.y;
   u.zmz-=dt;if(u.zmz<-.13)u.zmz=1.8+Math.random()*3.5;const m=u.zmz<0?.08:c.oci||1;u.k.oci.scale.y+=(m-u.k.oci.scale.y)*Math.min(1,dt*32)}
-return{nova,hyb,farba,POCET,CELKOM:POCET*4,meno:c=>POSTAVY.p[c%POCET].m}
+return{nova,hyb,farba,stiahni,prijmi,POCET,vyska:c=>POSTAVY.p[c%POCET].h,meno:c=>POSTAVY.p[c%POCET].m}
 })();
